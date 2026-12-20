@@ -1,3 +1,33 @@
 # MathEssai
 
-Site privé pour s'entraîner en maths.
+Site privé pour s'entraîner en maths : l'élève essaie l'exercice (brouillon) avant d'avoir accès aux indices et à la solution.
+
+Stack : Next.js (App Router) + TypeScript + Tailwind CSS, Supabase (Auth, Postgres, Storage), KaTeX, next-intl, Vercel.
+
+## Lancer en local
+
+```bash
+npm install
+npm run dev
+```
+
+Puis ouvrir http://localhost:3000.
+
+## Thèmes
+
+- Couleurs définies par des variables CSS dans `src/app/globals.css` (mode clair `:root`, mode sombre `.dark`).
+- Dans les composants, utiliser uniquement les classes `bg-bg`, `bg-card`, `border-border`, `text-text`, `text-muted`, `bg-accent`, `text-accent`, `text-on-accent`. Jamais de couleur en dur.
+- Choix enregistré dans le cookie `theme` ; sans choix, le site suit le réglage de l'appareil.
+
+## Avancement
+
+- [x] Étape 1 : socle, thèmes clair/sombre, polices
+- [ ] Étape 2 : langues (fr / ar, RTL)
+- [ ] Étape 3 : base de données (migrations SQL + RLS)
+- [ ] Étape 4 : connexion
+- [ ] Étape 5 : rendu des exercices (KaTeX, feuille A4)
+- [ ] Étape 6 : admin, exercices
+- [ ] Étape 7 : élève, liste
+- [ ] Étape 8 : élève, fiche exercice
+- [ ] Étape 9 : admin, tentatives + impression
+- [ ] Étape 10 : QR code + déploiement
