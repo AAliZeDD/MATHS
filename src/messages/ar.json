@@ -1,0 +1,23 @@
+{
+  "Commun": {
+    "nomSite": "MathEssai"
+  },
+  "Theme": {
+    "passerSombre": "التبديل إلى الوضع الداكن",
+    "passerClair": "التبديل إلى الوضع الفاتح"
+  },
+  "Langue": {
+    "choisir": "لغة الواجهة",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "Accueil": {
+    "demoChapitre": "فصل تجريبي · الصعوبة {difficulte}",
+    "demoTitre": "تمرين تجريبي",
+    "demoTexte": "حاول حل التمرين في المسودة أولاً. ستظهر التلميحات والحل بعد إرسال مسودتك.",
+    "commencer": "ابدأ",
+    "historique": "السجل",
+    "exerciceEnArabe": "تمرين مكتوب بالعربية",
+    "exerciceEnFrancais": "تمرين مكتوب بالفرنسية"
+  }
+}

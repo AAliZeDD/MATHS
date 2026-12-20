@@ -1,0 +1,23 @@
+{
+  "Commun": {
+    "nomSite": "MathEssai"
+  },
+  "Theme": {
+    "passerSombre": "Passer en mode sombre",
+    "passerClair": "Passer en mode clair"
+  },
+  "Langue": {
+    "choisir": "Langue de l'interface",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "Accueil": {
+    "demoChapitre": "Chapitre exemple · Difficulté {difficulte}",
+    "demoTitre": "Exercice de démonstration",
+    "demoTexte": "Essaie d'abord l'exercice sur ton brouillon. Les indices et la solution s'ouvriront une fois ton brouillon envoyé.",
+    "commencer": "Commencer",
+    "historique": "Historique",
+    "exerciceEnArabe": "Exercice rédigé en arabe",
+    "exerciceEnFrancais": "Exercice rédigé en français"
+  }
+}
