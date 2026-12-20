@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BoutonImprimer } from "@/components/BoutonImprimer";
 import { EnTete } from "@/components/EnTete";
 import { FeuilleA4 } from "@/components/FeuilleA4";
 import { RenduMath } from "@/components/RenduMath";
@@ -49,9 +50,12 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
         <h1 className="text-2xl font-bold" lang={exercice.langue} dir={directionOf(exercice.langue)}>
           {exercice.titre}
         </h1>
-        <Link href="/" className={boutonSecondaire}>
-          {t("retourListe")}
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <BoutonImprimer />
+          <Link href="/" className={boutonSecondaire}>
+            {t("retourListe")}
+          </Link>
+        </div>
       </div>
       {contenu}
     </div>
@@ -59,12 +63,27 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
 
   // Vue admin : tout le contenu, sans tentative
   if (profil.role === "admin") {
-    const [{ data: indices }, { data: sol }, { data: points }] = await chargerCorrection();
+    const [[{ data: indices }, { data: sol }, { data: points }], { data: essais }] = await Promise.all([
+      chargerCorrection(),
+      supabase
+        .from("tentatives")
+        .select("id, numero, auto_evaluation, envoyee_at")
+        .eq("exercice_id", id)
+        .order("numero", { ascending: false }),
+    ]);
     return conteneur(
       <div className="flex flex-col gap-6">
-        <Link href={`/admin/exercices/${id}`} className={`${boutonSecondaire} self-start`}>
-          {t("modifier")}
-        </Link>
+        <div className="no-print flex flex-wrap gap-3">
+          <Link href={`/admin/exercices/${id}`} className={boutonSecondaire}>
+            {t("modifier")}
+          </Link>
+          {(essais ?? []).map((e) => (
+            <Link key={e.id} href={`/admin/tentatives/${e.id}`} className={boutonSecondaire}>
+              {t("tentativeN", { n: e.numero })} ·{" "}
+              {e.auto_evaluation ? t(`eval_${e.auto_evaluation}`) : e.envoyee_at ? t("envoyee") : t("enCours")}
+            </Link>
+          ))}
+        </div>
         <FeuilleA4>
           <RenduMath contenu={exercice.enonce} langue={exercice.langue} />
         </FeuilleA4>

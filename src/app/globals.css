@@ -154,13 +154,19 @@ h3 {
   margin: 15mm;
 }
 @media print {
+  /* Toujours imprimer en clair, même si le site est en mode sombre */
   :root,
   .dark {
     --papier: #ffffff;
     --encre: #000000;
+    --bg: #ffffff;
+    --text: #000000;
+    color-scheme: light;
   }
+  html,
   body {
     background: #ffffff !important;
+    color-scheme: light !important; /* le script du thème pose color-scheme en style inline */
   }
   .no-print {
     display: none !important;

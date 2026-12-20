@@ -26,6 +26,7 @@ export async function EnTete() {
             {(
               [
                 ["/admin/exercices", "exercices"],
+                ["/admin/tentatives", "tentatives"],
                 ["/admin/comptes", "comptes"],
               ] as const
             ).map(([href, cle]) => (

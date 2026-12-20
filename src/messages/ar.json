@@ -14,7 +14,8 @@
     "sansNom": "بدون اسم",
     "comptes": "الحسابات",
     "deconnexion": "تسجيل الخروج",
-    "exercices": "التمارين"
+    "exercices": "التمارين",
+    "tentatives": "المحاولات"
   },
   "Connexion": {
     "titre": "تسجيل الدخول",
@@ -170,7 +171,10 @@
     "choisirEvaluation": "اختر أولًا: نجحت، نصف الحل أو لم أنجح.",
     "terminer": "إنهاء التمرين",
     "resultat": "انتهت المحاولة {n}",
-    "refaire": "إعادة التمرين"
+    "refaire": "إعادة التمرين",
+    "tentativeN": "المحاولة {n}",
+    "envoyee": "مُرسلة",
+    "enCours": "قيد الحل"
   },
   "Photos": {
     "photo": "صورة المسودة",
@@ -190,5 +194,29 @@
     "solutionVue": "تم الاطلاع على الحل",
     "voirBrouillon": "عرض المسودة",
     "commentaires": "التعليقات"
+  },
+  "Suivi": {
+    "titre": "محاولات التلميذ",
+    "aucune": "لا توجد محاولات حاليًا.",
+    "tentative": "المحاولة {n}",
+    "envoyee": "المسودة مُرسلة",
+    "enCours": "قيد الحل",
+    "solutionVue": "تم الاطلاع على الحل",
+    "nbCommentaires": "{n, plural, one {تعليق واحد} two {تعليقان} few {# تعليقات} many {# تعليقًا} other {# تعليق}}",
+    "retour": "كل المحاولات",
+    "voirExercice": "عرض التمرين",
+    "eleve": "التلميذ",
+    "resultat": "النتيجة",
+    "pasDeBilan": "لا توجد حصيلة بعد",
+    "commencee": "بدأت في",
+    "brouillonEnvoye": "أُرسلت المسودة في",
+    "solutionVueA": "الاطلاع على الحل",
+    "nonVue": "لم يُطّلع عليه",
+    "brouillon": "المسودة",
+    "pasDeTexte": "لا يوجد نص.",
+    "commentaires": "التعليقات (يراها التلميذ)",
+    "placeholderCommentaire": "تعليقك…",
+    "commenter": "إضافة التعليق",
+    "supprimer": "حذف"
   }
 }
