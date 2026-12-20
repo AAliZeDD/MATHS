@@ -8,17 +8,6 @@
     "fr": "Français",
     "ar": "العربية"
   },
-  "Accueil": {
-    "demoChapitre": "Chapitre exemple · Difficulté {difficulte}",
-    "demoTitre": "Exercice de démonstration",
-    "demoTexte": "Essaie d'abord l'exercice sur ton brouillon. Les indices et la solution s'ouvriront une fois ton brouillon envoyé.",
-    "commencer": "Commencer",
-    "historique": "Historique",
-    "exerciceEnArabe": "Exercice rédigé en arabe",
-    "exerciceEnFrancais": "Exercice rédigé en français",
-    "bonjour": "Bonjour {nom}",
-    "bientot": "Voici à quoi ressembleront les exercices. La liste arrive bientôt."
-  },
   "EnTete": {
     "admin": "admin",
     "eleve": "élève",
@@ -123,5 +112,25 @@
     "erreur_nonAutorise": "Action réservée à l'admin.",
     "erreur_titre": "Le titre est obligatoire.",
     "erreur_base": "L'enregistrement a échoué. Réessaie."
+  },
+  "Liste": {
+    "titre": "Exercices",
+    "ajouter": "Ajouter un exercice",
+    "chapitre": "Chapitre",
+    "difficulte": "Difficulté",
+    "statut": "Statut",
+    "tous": "Tous",
+    "toutes": "Toutes",
+    "sansChapitre": "Sans chapitre",
+    "niveau": "Difficulté {n}/5",
+    "nonPublie": "non publié",
+    "aucun": "Aucun exercice pour l'instant.",
+    "aucunFiltre": "Aucun exercice ne correspond à ces filtres."
+  },
+  "Statut": {
+    "nouveau": "Nouveau",
+    "en_cours": "En cours",
+    "reussi": "Réussi",
+    "a_refaire": "À refaire"
   }
 }

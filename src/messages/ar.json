@@ -8,17 +8,6 @@
     "fr": "Français",
     "ar": "العربية"
   },
-  "Accueil": {
-    "demoChapitre": "فصل تجريبي · الصعوبة {difficulte}",
-    "demoTitre": "تمرين تجريبي",
-    "demoTexte": "حاول حل التمرين في المسودة أولاً. ستظهر التلميحات والحل بعد إرسال مسودتك.",
-    "commencer": "ابدأ",
-    "historique": "السجل",
-    "exerciceEnArabe": "تمرين مكتوب بالعربية",
-    "exerciceEnFrancais": "تمرين مكتوب بالفرنسية",
-    "bonjour": "مرحبًا {nom}",
-    "bientot": "هكذا ستظهر التمارين. القائمة قادمة قريبًا."
-  },
   "EnTete": {
     "admin": "مشرف",
     "eleve": "تلميذ",
@@ -123,5 +112,25 @@
     "erreur_nonAutorise": "هذا الإجراء خاص بالمشرف.",
     "erreur_titre": "العنوان إلزامي.",
     "erreur_base": "فشل الحفظ. أعد المحاولة."
+  },
+  "Liste": {
+    "titre": "التمارين",
+    "ajouter": "إضافة تمرين",
+    "chapitre": "الفصل",
+    "difficulte": "الصعوبة",
+    "statut": "الحالة",
+    "tous": "الكل",
+    "toutes": "الكل",
+    "sansChapitre": "بدون فصل",
+    "niveau": "الصعوبة {n}/5",
+    "nonPublie": "غير منشور",
+    "aucun": "لا توجد تمارين حاليًا.",
+    "aucunFiltre": "لا يوجد تمرين يطابق هذه الاختيارات."
+  },
+  "Statut": {
+    "nouveau": "جديد",
+    "en_cours": "قيد الحل",
+    "reussi": "ناجح",
+    "a_refaire": "للإعادة"
   }
 }
