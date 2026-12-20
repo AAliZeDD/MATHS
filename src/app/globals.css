@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/* La variante dark: s'active avec la classe "dark" sur <html> (pas avec le réglage système). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Couleurs : toujours via ces variables, jamais en dur dans les composants.
+ * Utilisation dans Tailwind : bg-bg, bg-card, border-border, text-text, text-muted,
+ * bg-accent, text-accent, text-on-accent.
+ */
+
+/* Mode clair, style « Moderne » */
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --border: #e5e7eb;
+  --text: #111827;
+  --muted: #4b5563;
+  --accent: #4f46e5;
+  --on-accent: #ffffff; /* texte posé sur l'accent */
+  color-scheme: light;
+}
+
+/* Mode sombre, style « Concentration » */
+.dark {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --border: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #fbbf24;
+  --on-accent: #0f172a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+
+  /* La police arabe sert de repli : les lettres arabes s'affichent toujours en Noto Sans Arabic. */
+  --font-sans: var(--font-inter), var(--font-noto-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-noto-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-noto-arabic), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Titres en Space Grotesk */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+/* En arabe, police arabe en priorité (titres compris) */
+:lang(ar),
+:lang(ar) h1,
+:lang(ar) h2,
+:lang(ar) h3 {
+  font-family: var(--font-arabic);
+}
