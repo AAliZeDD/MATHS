@@ -18,6 +18,7 @@
   --muted: #4b5563;
   --accent: #4f46e5;
   --on-accent: #ffffff; /* texte posé sur l'accent */
+  --danger: #b91c1c;
   color-scheme: light;
 }
 
@@ -30,6 +31,7 @@
   --muted: #94a3b8;
   --accent: #fbbf24;
   --on-accent: #0f172a;
+  --danger: #f87171;
   color-scheme: dark;
 }
 
@@ -41,6 +43,7 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
 
   /* La police arabe sert de repli : les lettres arabes s'affichent toujours en Noto Sans Arabic. */
   --font-sans: var(--font-inter), var(--font-noto-arabic), ui-sans-serif, system-ui, sans-serif;

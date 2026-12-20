@@ -1,7 +1,4 @@
 {
-  "Commun": {
-    "nomSite": "MathEssai"
-  },
   "Theme": {
     "passerSombre": "التبديل إلى الوضع الداكن",
     "passerClair": "التبديل إلى الوضع الفاتح"
@@ -18,6 +15,56 @@
     "commencer": "ابدأ",
     "historique": "السجل",
     "exerciceEnArabe": "تمرين مكتوب بالعربية",
-    "exerciceEnFrancais": "تمرين مكتوب بالفرنسية"
+    "exerciceEnFrancais": "تمرين مكتوب بالفرنسية",
+    "bonjour": "مرحبًا {nom}",
+    "bientot": "التمارين قادمة قريبًا. هذه الصفحة حاليًا لاختبار العرض."
+  },
+  "EnTete": {
+    "admin": "مشرف",
+    "eleve": "تلميذ",
+    "sansNom": "بدون اسم",
+    "comptes": "الحسابات",
+    "deconnexion": "تسجيل الخروج"
+  },
+  "Connexion": {
+    "titre": "تسجيل الدخول",
+    "sousTitre": "موقع خاص: سجّل الدخول بحسابك.",
+    "email": "البريد الإلكتروني",
+    "motDePasse": "كلمة المرور",
+    "seConnecter": "دخول",
+    "enCours": "لحظة…",
+    "erreur_identifiants": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "erreur_inconnue": "فشل تسجيل الدخول. أعد المحاولة بعد قليل."
+  },
+  "Installation": {
+    "titre": "التثبيت",
+    "sousTitre": "أنشئ حساب المشرف. ستُغلق هذه الصفحة نهائيًا بعد ذلك.",
+    "nom": "اسمك",
+    "motDePasse": "كلمة المرور (8 أحرف على الأقل)",
+    "creer": "إنشاء حساب المشرف",
+    "erreur_dejaFaite": "يوجد حساب مشرف بالفعل.",
+    "erreur_motDePasseCourt": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+    "erreur_champs": "املأ جميع الحقول.",
+    "erreur_emailPris": "هذا البريد الإلكتروني مستخدم بالفعل.",
+    "erreur_cleManquante": "المتغير SUPABASE_SECRET_KEY غير معرّف في Vercel.",
+    "erreur_inconnue": "فشل الإنشاء. أعد المحاولة."
+  },
+  "Comptes": {
+    "titre": "الحسابات",
+    "eleves": "التلاميذ",
+    "aucunEleve": "لا يوجد حساب تلميذ حاليًا.",
+    "nouvelEleve": "إنشاء حساب تلميذ",
+    "nom": "الاسم",
+    "motDePasse": "كلمة المرور (8 أحرف على الأقل)",
+    "creer": "إنشاء الحساب",
+    "eleveCree": "تم إنشاء الحساب. أعطِ البريد الإلكتروني وكلمة المرور للتلميذ.",
+    "nouveauMotDePasse": "كلمة مرور جديدة",
+    "changer": "تغيير",
+    "motDePasseChange": "تم تغيير كلمة المرور.",
+    "erreur_nonAutorise": "هذا الإجراء خاص بالمشرف.",
+    "erreur_champs": "املأ جميع الحقول.",
+    "erreur_motDePasseCourt": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+    "erreur_emailPris": "هذا البريد الإلكتروني مستخدم بالفعل.",
+    "erreur_inconnue": "فشلت العملية. أعد المحاولة."
   }
 }

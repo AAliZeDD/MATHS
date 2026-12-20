@@ -7,6 +7,7 @@ Dans Supabase > **SQL Editor** > **New query**, coller puis exécuter (bouton Ru
 1. `migrations/20261220000001_schema.sql` : tables et types
 2. `migrations/20261220000002_fonctions.sql` : fonctions, triggers, vue de statut
 3. `migrations/20261220000003_rls_storage.sql` : sécurité RLS et bucket privé `brouillons`
+4. `migrations/20261220000004_un_seul_admin.sql` : un seul compte admin possible
 
 Chaque exécution doit afficher « Success. No rows returned ».
 
@@ -14,24 +15,11 @@ Chaque exécution doit afficher « Success. No rows returned ».
 
 Authentication > **Sign In / Providers** : désactiver **Allow new users to sign up**. Le site reste ainsi privé : seuls les comptes que tu crées existent.
 
-## 3. Créer les 2 comptes
+## 3. Créer les comptes depuis le site
 
-Authentication > **Users** > **Add user** > **Create new user**, avec email + mot de passe et **Auto Confirm User** coché :
-
-- ton compte (admin)
-- le compte de ton frère (élève)
-
-Un profil « élève » est créé automatiquement pour chaque compte.
-
-## 4. Te donner le rôle admin
-
-Dans le SQL Editor, en remplaçant l'email :
-
-```sql
-update public.profils
-set role = 'admin', nom = 'Ali'
-where id = (select id from auth.users where email = 'TON_EMAIL');
-```
+1. Dans Vercel, ajouter la variable `SUPABASE_SECRET_KEY` (Supabase > Project Settings > API Keys > secret key). Jamais de préfixe `NEXT_PUBLIC_`.
+2. Ouvrir le site : tant qu'aucun admin n'existe, il redirige vers `/installation`. Y créer ton compte : il devient admin, et la page se ferme définitivement.
+3. Dans le menu **Comptes** (réservé à l'admin), créer le compte de l'élève. On peut aussi y changer son mot de passe.
 
 ## Règles de sécurité appliquées
 
