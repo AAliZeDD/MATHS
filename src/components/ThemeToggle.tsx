@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
+import { enregistrerTheme } from "@/app/actions/preferences";
 import { setTheme, type Theme } from "@/lib/theme";
 
 // Lit le thème réellement appliqué sur <html> et se met à jour quand il change.
@@ -32,7 +33,10 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      onClick={() => setTheme(next)}
+      onClick={() => {
+        setTheme(next);
+        void enregistrerTheme(next); // garde le choix dans le profil
+      }}
       aria-label={label}
       title={label}
       className="inline-flex size-11 items-center justify-center rounded-xl border border-border bg-card text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
