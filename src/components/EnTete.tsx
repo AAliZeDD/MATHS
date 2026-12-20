@@ -11,7 +11,7 @@ export async function EnTete() {
   const profil = await getProfilCourant();
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4">
+    <header className="no-print flex flex-wrap items-center justify-between gap-4">
       <Link href="/" className="text-2xl font-bold tracking-tight sm:text-3xl" style={{ fontFamily: "var(--font-display)" }}>
         MathEssai
       </Link>
@@ -22,12 +22,22 @@ export async function EnTete() {
           </span>
         )}
         {profil?.role === "admin" && (
-          <Link
-            href="/admin/comptes"
-            className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-sm font-semibold hover:border-accent"
-          >
-            {t("comptes")}
-          </Link>
+          <nav className="flex flex-wrap gap-2">
+            {(
+              [
+                ["/admin/exercices", "exercices"],
+                ["/admin/comptes", "comptes"],
+              ] as const
+            ).map(([href, cle]) => (
+              <Link
+                key={href}
+                href={href}
+                className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-sm font-semibold hover:border-accent"
+              >
+                {t(cle)}
+              </Link>
+            ))}
+          </nav>
         )}
         <LanguageToggle />
         <ThemeToggle />
