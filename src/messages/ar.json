@@ -24,7 +24,8 @@
     "eleve": "تلميذ",
     "sansNom": "بدون اسم",
     "comptes": "الحسابات",
-    "deconnexion": "تسجيل الخروج"
+    "deconnexion": "تسجيل الخروج",
+    "exercices": "التمارين"
   },
   "Connexion": {
     "titre": "تسجيل الدخول",
@@ -69,5 +70,58 @@
   },
   "Commun": {
     "imprimer": "طباعة / PDF"
+  },
+  "Chapitres": {
+    "titre": "الفصول",
+    "nouveau": "اسم الفصل الجديد",
+    "ajouter": "إضافة",
+    "nom": "اسم الفصل",
+    "renommer": "إعادة التسمية",
+    "monter": "إلى الأعلى",
+    "descendre": "إلى الأسفل",
+    "supprimer": "حذف",
+    "aucun": "لا توجد فصول حاليًا.",
+    "noteSuppression": "حذف فصل لا يحذف تمارينه: تصبح « بدون فصل »."
+  },
+  "ExercicesAdmin": {
+    "titre": "التمارين",
+    "chapitres": "الفصول",
+    "ajouter": "إضافة تمرين",
+    "sansChapitre": "بدون فصل",
+    "difficulte": "الصعوبة {n}",
+    "publie": "منشور",
+    "brouillon": "قيد التحضير",
+    "aucun": "لا توجد تمارين حاليًا."
+  },
+  "Editeur": {
+    "nouveau": "تمرين جديد",
+    "modifier": "تعديل التمرين",
+    "titre": "العنوان",
+    "chapitre": "الفصل",
+    "sansChapitre": "بدون فصل",
+    "difficulte": "الصعوبة (1 إلى 5)",
+    "langue": "لغة التمرين",
+    "publie": "منشور (يراه التلميذ)",
+    "enonce": "نص التمرين",
+    "solution": "الحل",
+    "aideFormules": "الصيغ: $x^2$ داخل السطر، و $$...$$ لصيغة في الوسط. \\( \\) و \\[ \\] تعمل أيضًا. خط عريض: **نص**. قائمة: 1. 2. 3.",
+    "indices": "تلميحات (اختيارية، تظهر واحدًا تلو الآخر)",
+    "pointsCles": "نقاط مهمة للحفظ",
+    "ajouterIndice": "إضافة تلميح",
+    "ajouterPoint": "إضافة نقطة",
+    "retirer": "إزالة",
+    "onglet_enonce": "النص",
+    "onglet_solution": "الحل",
+    "onglet_bilan": "التلميحات والنقاط المهمة",
+    "enregistrer": "حفظ",
+    "enregistrement": "جارٍ الحفظ…",
+    "enregistre": "تم الحفظ.",
+    "supprimer": "حذف",
+    "confirmerSuppression": "حذف هذا التمرين؟ ستُحذف محاولاته أيضًا. هذا الإجراء نهائي.",
+    "ecrire": "كتابة",
+    "apercu": "معاينة",
+    "erreur_nonAutorise": "هذا الإجراء خاص بالمشرف.",
+    "erreur_titre": "العنوان إلزامي.",
+    "erreur_base": "فشل الحفظ. أعد المحاولة."
   }
 }

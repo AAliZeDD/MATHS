@@ -24,7 +24,8 @@
     "eleve": "élève",
     "sansNom": "Sans nom",
     "comptes": "Comptes",
-    "deconnexion": "Déconnexion"
+    "deconnexion": "Déconnexion",
+    "exercices": "Exercices"
   },
   "Connexion": {
     "titre": "Connexion",
@@ -69,5 +70,58 @@
   },
   "Commun": {
     "imprimer": "Imprimer / PDF"
+  },
+  "Chapitres": {
+    "titre": "Chapitres",
+    "nouveau": "Nom du nouveau chapitre",
+    "ajouter": "Ajouter",
+    "nom": "Nom du chapitre",
+    "renommer": "Renommer",
+    "monter": "Monter",
+    "descendre": "Descendre",
+    "supprimer": "Supprimer",
+    "aucun": "Aucun chapitre pour l'instant.",
+    "noteSuppression": "Supprimer un chapitre ne supprime pas ses exercices : ils deviennent « sans chapitre »."
+  },
+  "ExercicesAdmin": {
+    "titre": "Exercices",
+    "chapitres": "Chapitres",
+    "ajouter": "Ajouter un exercice",
+    "sansChapitre": "Sans chapitre",
+    "difficulte": "Difficulté {n}",
+    "publie": "Publié",
+    "brouillon": "En préparation",
+    "aucun": "Aucun exercice pour l'instant."
+  },
+  "Editeur": {
+    "nouveau": "Nouvel exercice",
+    "modifier": "Modifier l'exercice",
+    "titre": "Titre",
+    "chapitre": "Chapitre",
+    "sansChapitre": "Sans chapitre",
+    "difficulte": "Difficulté (1 à 5)",
+    "langue": "Langue de l'exercice",
+    "publie": "Publié (visible par l'élève)",
+    "enonce": "Énoncé",
+    "solution": "Solution",
+    "aideFormules": "Formules : $x^2$ dans la ligne, $$...$$ pour une formule centrée. \\( \\) et \\[ \\] marchent aussi. Gras : **texte**. Liste : 1. 2. 3.",
+    "indices": "Indices (optionnels, montrés un par un)",
+    "pointsCles": "Points importants à retenir",
+    "ajouterIndice": "Ajouter un indice",
+    "ajouterPoint": "Ajouter un point",
+    "retirer": "Retirer",
+    "onglet_enonce": "Énoncé",
+    "onglet_solution": "Solution",
+    "onglet_bilan": "Indices et points clés",
+    "enregistrer": "Enregistrer",
+    "enregistrement": "Enregistrement…",
+    "enregistre": "Enregistré.",
+    "supprimer": "Supprimer",
+    "confirmerSuppression": "Supprimer cet exercice ? Ses tentatives seront aussi supprimées. Cette action est définitive.",
+    "ecrire": "Écrire",
+    "apercu": "Aperçu",
+    "erreur_nonAutorise": "Action réservée à l'admin.",
+    "erreur_titre": "Le titre est obligatoire.",
+    "erreur_base": "L'enregistrement a échoué. Réessaie."
   }
 }
