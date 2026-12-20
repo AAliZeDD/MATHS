@@ -14,7 +14,8 @@
     "sansNom": "Sans nom",
     "comptes": "Comptes",
     "deconnexion": "Déconnexion",
-    "exercices": "Exercices"
+    "exercices": "Exercices",
+    "tentatives": "Tentatives"
   },
   "Connexion": {
     "titre": "Connexion",
@@ -170,7 +171,10 @@
     "choisirEvaluation": "Choisis d'abord : réussi, à moitié ou raté.",
     "terminer": "Terminer l'exercice",
     "resultat": "Tentative {n} terminée",
-    "refaire": "Refaire l'exercice"
+    "refaire": "Refaire l'exercice",
+    "tentativeN": "Tentative {n}",
+    "envoyee": "envoyée",
+    "enCours": "en cours"
   },
   "Photos": {
     "photo": "Photo du brouillon",
@@ -190,5 +194,29 @@
     "solutionVue": "Solution consultée",
     "voirBrouillon": "Voir le brouillon",
     "commentaires": "Commentaires"
+  },
+  "Suivi": {
+    "titre": "Tentatives de l'élève",
+    "aucune": "Aucune tentative pour l'instant.",
+    "tentative": "Tentative {n}",
+    "envoyee": "Brouillon envoyé",
+    "enCours": "En cours",
+    "solutionVue": "solution vue",
+    "nbCommentaires": "{n, plural, one {# commentaire} other {# commentaires}}",
+    "retour": "Toutes les tentatives",
+    "voirExercice": "Voir l'exercice",
+    "eleve": "Élève",
+    "resultat": "Résultat",
+    "pasDeBilan": "Pas encore de bilan",
+    "commencee": "Commencée le",
+    "brouillonEnvoye": "Brouillon envoyé le",
+    "solutionVueA": "Solution consultée",
+    "nonVue": "Non consultée",
+    "brouillon": "Brouillon",
+    "pasDeTexte": "Pas de texte.",
+    "commentaires": "Commentaires (visibles par l'élève)",
+    "placeholderCommentaire": "Ton commentaire pour ton frère…",
+    "commenter": "Ajouter le commentaire",
+    "supprimer": "Supprimer"
   }
 }
