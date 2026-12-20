@@ -4,6 +4,13 @@ Site privé pour s'entraîner en maths : l'élève essaie l'exercice (brouillon)
 
 Stack : Next.js (App Router) + TypeScript + Tailwind CSS, Supabase (Auth, Postgres, Storage), KaTeX, next-intl, Vercel.
 
+## Fonctionnement
+
+- Comptes : `/installation` crée le premier compte (admin), puis l'admin crée le compte élève dans « Comptes ».
+- Base : voir `supabase/README.md` (migrations SQL à coller dans le SQL Editor).
+- Variables Vercel : voir `.env.example`.
+- Un cron Vercel appelle `/api/ping` chaque jour pour éviter la mise en pause du projet Supabase gratuit.
+
 ## Lancer en local
 
 ```bash
@@ -22,12 +29,12 @@ Puis ouvrir http://localhost:3000.
 ## Avancement
 
 - [x] Étape 1 : socle, thèmes clair/sombre, polices
-- [ ] Étape 2 : langues (fr / ar, RTL)
-- [ ] Étape 3 : base de données (migrations SQL + RLS)
-- [ ] Étape 4 : connexion
-- [ ] Étape 5 : rendu des exercices (KaTeX, feuille A4)
-- [ ] Étape 6 : admin, exercices
-- [ ] Étape 7 : élève, liste
-- [ ] Étape 8 : élève, fiche exercice
-- [ ] Étape 9 : admin, tentatives + impression
-- [ ] Étape 10 : QR code + déploiement
+- [x] Étape 2 : langues (fr / ar, RTL)
+- [x] Étape 3 : base de données (migrations SQL + RLS)
+- [x] Étape 4 : connexion
+- [x] Étape 5 : rendu des exercices (KaTeX, feuille A4)
+- [x] Étape 6 : admin, exercices
+- [x] Étape 7 : élève, liste
+- [x] Étape 8 : élève, fiche exercice
+- [x] Étape 9 : admin, tentatives + impression
+- [x] Étape 10 : QR code + déploiement
