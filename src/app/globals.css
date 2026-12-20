@@ -19,6 +19,10 @@
   --accent: #4f46e5;
   --on-accent: #ffffff; /* texte posé sur l'accent */
   --danger: #b91c1c;
+  /* Feuille d'examen : papier blanc dans les deux thèmes */
+  --papier: #ffffff;
+  --encre: #111827;
+  --papier-bord: #e5e7eb;
   color-scheme: light;
 }
 
@@ -32,6 +36,9 @@
   --accent: #fbbf24;
   --on-accent: #0f172a;
   --danger: #f87171;
+  --papier: #f8fafc;
+  --encre: #0f172a;
+  --papier-bord: #334155;
   color-scheme: dark;
 }
 
@@ -59,9 +66,127 @@ h3 {
 }
 
 /* En arabe, police arabe en priorité (titres compris) */
-:lang(ar),
-:lang(ar) h1,
-:lang(ar) h2,
-:lang(ar) h3 {
+/* (sélecteur d'attribut et non :lang(), pour ne pas écraser la police des formules KaTeX) */
+[lang="ar"],
+[lang="ar"] :is(h1, h2, h3) {
   font-family: var(--font-arabic);
+}
+
+/* =============================================================
+ * Contenus d'exercice (Markdown + KaTeX)
+ * ============================================================= */
+
+/* Les formules restent TOUJOURS de gauche à droite, même dans un texte arabe */
+.katex,
+.katex-display {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.katex-display {
+  margin: 0.75em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25em;
+}
+
+.rendu-math {
+  line-height: 1.8;
+}
+.rendu-math > * + * {
+  margin-top: 0.75em;
+}
+.rendu-math h1,
+.rendu-math h2,
+.rendu-math h3 {
+  font-weight: 700;
+  margin-top: 1.1em;
+}
+.rendu-math h1 { font-size: 1.25em; }
+.rendu-math h2 { font-size: 1.15em; }
+.rendu-math h3 { font-size: 1.05em; }
+.rendu-math ol,
+.rendu-math ul {
+  padding-inline-start: 1.5em; /* propriété logique : s'inverse en arabe */
+}
+.rendu-math ol { list-style: decimal; }
+.rendu-math ul { list-style: disc; }
+.rendu-math li + li { margin-top: 0.35em; }
+.rendu-math strong { font-weight: 700; }
+.rendu-math table {
+  border-collapse: collapse;
+}
+.rendu-math th,
+.rendu-math td {
+  border: 1px solid currentColor;
+  padding: 0.25em 0.6em;
+  text-align: center;
+}
+
+/* =============================================================
+ * Feuille A4 « examen »
+ * ============================================================= */
+.feuille-a4 {
+  background: var(--papier);
+  color: var(--encre);
+  border: 1px solid var(--papier-bord);
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 0.08);
+  padding: 1.25rem;
+  width: 100%;
+}
+@media (min-width: 768px) {
+  .feuille-a4 {
+    max-width: 210mm;
+    min-height: 297mm;
+    margin-inline: auto;
+    padding: 18mm 16mm;
+  }
+}
+.feuille-a4-entete {
+  border-bottom: 2px solid var(--encre);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Impression : une vraie page A4, sans l'interface autour */
+@page {
+  size: A4;
+  margin: 15mm;
+}
+@media print {
+  :root,
+  .dark {
+    --papier: #ffffff;
+    --encre: #000000;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .feuille-a4 {
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    max-width: none;
+    min-height: 0;
+  }
+  .katex-display {
+    overflow: visible;
+  }
+}
+
+/* Les formules gardent la police KaTeX, même dans un texte arabe */
+.katex {
+  font-family: KaTeX_Main, "Times New Roman", serif;
+}
+/* Dans un texte arabe, une formule dans la ligne ne se coupe pas en deux */
+[dir="rtl"] .katex {
+  display: inline-block;
+  white-space: nowrap;
+}
+[dir="rtl"] .katex-display > .katex {
+  display: block;
 }

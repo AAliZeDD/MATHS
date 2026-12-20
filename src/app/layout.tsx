@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { directionOf, type Locale } from "@/i18n/config";
 import { themeInitScript } from "@/lib/theme";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 
 // Interface
