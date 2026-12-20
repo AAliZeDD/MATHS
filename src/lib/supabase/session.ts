@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "./env";
 
 // Pages accessibles sans être connecté
-const PAGES_PUBLIQUES = ["/connexion", "/installation"];
+const PAGES_PUBLIQUES = ["/connexion", "/installation", "/api/ping"];
 
 // Rafraîchit la session Supabase à chaque requête et protège le site :
 // sans connexion, toute page redirige vers /connexion.
@@ -35,19 +35,26 @@ export async function updateSession(request: NextRequest) {
   const pagePublique = PAGES_PUBLIQUES.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   if (!connecte && !pagePublique) {
-    return redirectWithCookies(request, response, "/connexion");
+    // On garde la page demandée pour y revenir après la connexion (ex. lien du QR code)
+    const suite = pathname === "/" ? "" : pathname + request.nextUrl.search;
+    return redirectWithCookies(request, response, "/connexion", suite ? { suite } : undefined);
   }
-  if (connecte && pagePublique) {
+  if (connecte && pagePublique && pathname !== "/api/ping") {
     return redirectWithCookies(request, response, "/");
   }
   return response;
 }
 
 // Redirection qui conserve les cookies de session éventuellement rafraîchis
-function redirectWithCookies(request: NextRequest, from: NextResponse, path: string) {
+function redirectWithCookies(
+  request: NextRequest,
+  from: NextResponse,
+  path: string,
+  query?: Record<string, string>,
+) {
   const target = request.nextUrl.clone();
   target.pathname = path;
-  target.search = "";
+  target.search = query ? "?" + new URLSearchParams(query).toString() : "";
   const redirect = NextResponse.redirect(target);
   from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
   return redirect;

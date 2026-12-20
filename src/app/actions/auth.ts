@@ -9,6 +9,7 @@ export type EtatConnexion = { erreur: "identifiants" | "inconnue" | null; email:
 // Connexion par email + mot de passe
 export async function connexion(_prev: EtatConnexion, formData: FormData): Promise<EtatConnexion> {
   const email = String(formData.get("email") ?? "").trim();
+  const suite = String(formData.get("suite") ?? "");
   const password = String(formData.get("password") ?? "");
 
   const supabase = await createClient();
@@ -27,7 +28,8 @@ export async function connexion(_prev: EtatConnexion, formData: FormData): Promi
     .single();
   if (profil) await appliquerPreferences(profil);
 
-  redirect("/");
+  // Seulement un chemin interne ("/..." mais pas "//...") pour éviter toute redirection externe
+  redirect(/^\/(?![\/\\])/.test(suite) ? suite : "/");
 }
 
 export async function deconnexion() {

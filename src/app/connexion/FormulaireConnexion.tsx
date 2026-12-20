@@ -7,12 +7,13 @@ import { boutonPrincipal, Champ, Message } from "@/components/ui";
 
 const etatInitial: EtatConnexion = { erreur: null, email: "" };
 
-export function FormulaireConnexion() {
+export function FormulaireConnexion({ suite }: { suite: string }) {
   const t = useTranslations("Connexion");
   const [etat, action, enCours] = useActionState(connexion, etatInitial);
 
   return (
     <form action={action} className="flex flex-col gap-4">
+      <input type="hidden" name="suite" value={suite} />
       {etat.erreur && <Message type="erreur">{t(`erreur_${etat.erreur}`)}</Message>}
       <Champ
         label={t("email")}

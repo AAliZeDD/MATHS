@@ -182,7 +182,16 @@
     "choisir": "Ajouter une image",
     "envoiEnCours": "Envoi…",
     "retirer": "Retirer",
-    "erreurEnvoi": "L'envoi de la photo a échoué. Réessaie."
+    "erreurEnvoi": "L'envoi de la photo a échoué. Réessaie.",
+    "depuisTelephone": "Ajouter une photo depuis mon téléphone",
+    "fermerQr": "Masquer le QR code",
+    "qrAlt": "QR code à scanner avec le téléphone",
+    "aideQr": "Scanne ce QR code avec ton téléphone (connecté à ton compte) pour prendre une photo de ta feuille. Elle apparaîtra ici en quelques secondes.",
+    "titrePage": "Ajouter des photos",
+    "tentative": "Tentative {n}",
+    "dejaEnvoye": "Ce brouillon a déjà été envoyé : on ne peut plus y ajouter de photo.",
+    "aideTelephone": "Les photos apparaissent sur ton ordinateur en quelques secondes.",
+    "ouvrirExercice": "Ouvrir l'exercice"
   },
   "Historique": {
     "titre": "Historique",

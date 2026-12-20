@@ -13,6 +13,7 @@ import {
 } from "@/app/actions/tentatives";
 import { FeuilleA4 } from "@/components/FeuilleA4";
 import { PhotosBrouillon, type PhotoAffichee } from "@/components/PhotosBrouillon";
+import { QrPhoto } from "@/components/QrPhoto";
 import { RenduMath } from "@/components/RenduMath";
 import { boutonPrincipal, boutonSecondaire, carte, Message } from "@/components/ui";
 import { directionOf, type Locale } from "@/i18n/config";
@@ -190,7 +191,10 @@ function PhaseBrouillon({ exercice, tentative, photos, eleveId }: DonneesFiche) 
         />
         <div>
           <h3 className="mb-2 text-sm font-medium">{t("photos")}</h3>
-          <PhotosBrouillon eleveId={eleveId} tentativeId={tentative!.id} photos={photos} modifiable />
+          <div className="flex flex-col gap-3">
+            <PhotosBrouillon eleveId={eleveId} tentativeId={tentative!.id} photos={photos} modifiable />
+            <QrPhoto tentativeId={tentative!.id} />
+          </div>
         </div>
         {erreur && <Message type="erreur">{erreur}</Message>}
         <button type="button" disabled={enCours} onClick={envoyer} className={`${boutonPrincipal} min-h-14 text-lg`}>

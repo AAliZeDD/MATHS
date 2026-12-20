@@ -5,7 +5,9 @@ import { carte } from "@/components/ui";
 import { adminExiste } from "@/lib/supabase/admin";
 import { FormulaireConnexion } from "./FormulaireConnexion";
 
-export default async function PageConnexion() {
+export default async function PageConnexion({ searchParams }: PageProps<"/connexion">) {
+  const sp = await searchParams;
+  const suite = typeof sp.suite === "string" ? sp.suite : "";
   // Tant qu'aucun admin n'existe, on passe par l'installation
   let installationFaite = true;
   try {
@@ -24,7 +26,7 @@ export default async function PageConnexion() {
         <h1 className="text-xl font-semibold">{t("titre")}</h1>
         <p className="mt-1 text-sm text-muted">{t("sousTitre")}</p>
         <div className="mt-5">
-          <FormulaireConnexion />
+          <FormulaireConnexion suite={suite} />
         </div>
       </section>
     </div>
