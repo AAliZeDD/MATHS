@@ -17,7 +17,7 @@
     "exerciceEnArabe": "Exercice rédigé en arabe",
     "exerciceEnFrancais": "Exercice rédigé en français",
     "bonjour": "Bonjour {nom}",
-    "bientot": "Les exercices arrivent bientôt. Cette page sert pour l'instant à tester l'affichage."
+    "bientot": "Voici à quoi ressembleront les exercices. La liste arrive bientôt."
   },
   "EnTete": {
     "admin": "admin",
@@ -66,5 +66,8 @@
     "erreur_motDePasseCourt": "Le mot de passe doit faire au moins 8 caractères.",
     "erreur_emailPris": "Cet email est déjà utilisé.",
     "erreur_inconnue": "L'opération a échoué. Réessaie."
+  },
+  "Commun": {
+    "imprimer": "Imprimer / PDF"
   }
 }
