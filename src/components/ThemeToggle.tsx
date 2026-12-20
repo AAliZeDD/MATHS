@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { setTheme, type Theme } from "@/lib/theme";
 
@@ -23,9 +24,10 @@ function getServerSnapshot(): Theme | null {
 }
 
 export function ThemeToggle() {
+  const t = useTranslations("Theme");
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const next: Theme = theme === "dark" ? "light" : "dark";
-  const label = next === "dark" ? "Passer en mode sombre" : "Passer en mode clair";
+  const label = next === "dark" ? t("passerSombre") : t("passerClair");
 
   return (
     <button

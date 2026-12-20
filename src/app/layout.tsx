@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, Noto_Sans_Arabic, Space_Grotesk } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
+import { directionOf, type Locale } from "@/i18n/config";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -27,19 +30,23 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }, // site privé
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Langue de l'interface (cookie "langue"), voir src/i18n/request.ts
+  const locale = (await getLocale()) as Locale;
+
   return (
-    // La langue et le sens (dir) seront gérés par next-intl à l'étape 2.
     <html
-      lang="fr"
-      dir="ltr"
+      lang={locale}
+      dir={directionOf(locale)}
       suppressHydrationWarning
       className={`${inter.variable} ${spaceGrotesk.variable} ${notoArabic.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full bg-bg font-sans text-text">{children}</body>
+      <body className="min-h-full bg-bg font-sans text-text">
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
     </html>
   );
 }
