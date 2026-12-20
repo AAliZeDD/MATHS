@@ -20,6 +20,7 @@ export default getRequestConfig(async () => {
   const locale = await resolveLocale();
   return {
     locale,
+    timeZone: "Africa/Algiers", // dates affichées à l'heure algérienne
     messages: (await import(`../messages/${locale}.json`)).default,
   };
 });
