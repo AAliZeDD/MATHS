@@ -6,7 +6,7 @@ import { carte } from "@/components/ui";
 import { traductionDisponible } from "@/lib/exercices";
 import type { Locale } from "@/i18n/config";
 import { estMatiere, infosMatiere, nomMatiere, trierParMatiere } from "@/lib/matieres";
-import { calculerStats, type EssaiStat, type ExerciceStat } from "@/lib/statistiques";
+import { calculerStats, SUJETS, type EssaiStat, type ExerciceStat } from "@/lib/statistiques";
 import { createClient } from "@/lib/supabase/server";
 import { toutLire } from "@/lib/toutLire";
 import type { AutoEvaluation } from "@/lib/types";
@@ -101,7 +101,7 @@ export default async function PageStatistiques({ searchParams }: PageProps<"/adm
             <ul className="flex flex-col gap-5">
               {matiere
                 ? stats.chapitres.map((c) => (
-                    <BarreResultats key={c.id ?? "aucun"} nom={c.nom ?? t("sansChapitre")} resultats={c} t={t} />
+                    <BarreResultats key={c.id ?? "aucun"} nom={c.id === SUJETS ? t("sujets") : (c.nom ?? t("sansChapitre"))} resultats={c} t={t} />
                   ))
                 : stats.matieres.map((m) => (
                     <BarreResultats

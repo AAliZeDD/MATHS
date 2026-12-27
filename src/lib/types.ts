@@ -16,6 +16,7 @@ export type TextesExercice = {
 // Données d'un exercice telles que l'admin les édite
 export type ExerciceEdition = TextesExercice & {
   id?: string;
+  type: TypeExercice;
   matiere: CodeMatiere;
   chapitre_id: string | null;
   difficulte: number; // 1 à 5
@@ -23,6 +24,19 @@ export type ExerciceEdition = TextesExercice & {
   publie: boolean;
   // Indices et points clés traduits : même nombre et même ordre que les originaux
   traduction: TextesExercice;
+};
+
+export type TypeExercice = "exercice" | "sujet"; // sujet : sujet d'examen
+
+export type TextesLecon = { titre: string; contenu: string };
+// Une leçon telle que l'admin l'édite (traduction : dans l'autre langue)
+export type LeconEdition = TextesLecon & {
+  id?: string;
+  matiere: CodeMatiere;
+  chapitre_id: string | null;
+  langue: Locale;
+  publie: boolean;
+  traduction: TextesLecon;
 };
 
 export const TYPES_ERREUR = ["cours", "methode", "calcul", "enonce", "redaction"] as const;

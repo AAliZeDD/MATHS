@@ -114,28 +114,42 @@ const parNom = new Map<string, CodeMatiere>(
 // Retrouve une matière d'après son code ou son nom, en français ou en arabe
 export const lireMatiere = (nom: string): CodeMatiere | null => parNom.get(cleNom(nom)) ?? null;
 
-type Avancement = { total: number; reussis: number };
-export type ResumeMatiere = { code: CodeMatiere; chapitres: ({ id: string | null; nom: string | null } & Avancement)[] } & Avancement;
+// Langue proposée pour un nouveau texte : celle dans laquelle la matière est enseignée
+export const langueParDefaut = (code: CodeMatiere): Locale =>
+  ["francais", "anglais", "tamazight"].includes(code) ? "fr" : "ar";
 
-// Avancement par matière et par chapitre. chapitres : déjà triés ; id null : exercices sans chapitre.
+type Avancement = { total: number; reussis: number };
+export type ResumeMatiere = {
+  code: CodeMatiere;
+  lecons: number;
+  exercices: Avancement;
+  sujets: Avancement;
+  chapitres: ({ id: string | null; nom: string | null } & Avancement)[]; // exercices seulement, sans les sujets
+};
+
+// Contenu et avancement par matière. chapitres : déjà triés ; id null : exercices sans chapitre.
 export function resumerMatieres(
-  exercices: { chapitre_id: string | null; matiere?: string | null; statut: string }[],
+  lignes: { chapitre_id: string | null; matiere?: string | null; type?: string | null; statut: string }[],
   chapitres: Chapitre[],
+  lecons: { matiere: string }[],
 ): ResumeMatiere[] {
-  const compter = (liste: typeof exercices): Avancement => ({
+  const compter = (liste: typeof lignes): Avancement => ({
     total: liste.length,
     reussis: liste.filter((e) => e.statut === "reussi").length,
   });
   return MATIERES.map(({ code }) => {
-    const siens = exercices.filter((e) => matiereDe(e) === code);
-    const sansChapitre = siens.filter((e) => !e.chapitre_id);
+    const siens = lignes.filter((e) => matiereDe(e) === code);
+    const exercices = siens.filter((e) => e.type !== "sujet");
+    const sansChapitre = exercices.filter((e) => !e.chapitre_id);
     return {
       code,
-      ...compter(siens),
+      lecons: lecons.filter((l) => matiereDe(l) === code).length,
+      exercices: compter(exercices),
+      sujets: compter(siens.filter((e) => e.type === "sujet")),
       chapitres: [
         ...chapitres
           .filter((c) => matiereDe(c) === code)
-          .map((c) => ({ id: c.id, nom: c.nom, ...compter(siens.filter((e) => e.chapitre_id === c.id)) })),
+          .map((c) => ({ id: c.id, nom: c.nom, ...compter(exercices.filter((e) => e.chapitre_id === c.id)) })),
         ...(sansChapitre.length > 0 ? [{ id: null, nom: null, ...compter(sansChapitre) }] : []),
       ],
     };

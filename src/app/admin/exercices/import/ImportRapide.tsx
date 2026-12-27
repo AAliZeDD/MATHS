@@ -24,11 +24,13 @@ export function ImportRapide({
   titres,
   traductionPossible,
   matieresPossibles,
+  rubriquesPossibles,
 }: {
   chapitres: Chapitre[];
   titres: string[];
   traductionPossible: boolean;
   matieresPossibles: boolean;
+  rubriquesPossibles: boolean;
 }) {
   const t = useTranslations("Import");
   const [texte, setTexte] = useState("");
@@ -44,6 +46,7 @@ export function ImportRapide({
     [texteLu],
   );
   const bloqueParMigration =
+    (!rubriquesPossibles && exercices.some((e) => e.type !== "exercice")) ||
     (!traductionPossible && exercices.some((e) => e.traduction)) ||
     (!matieresPossibles && exercices.some((e) => rangerImport(e, chapitres).matiere !== MATIERE_PAR_DEFAUT));
   const pret = exercices.length > 0 && erreurs.length === 0 && !bloqueParMigration && texte === texteLu;
@@ -97,7 +100,7 @@ export function ImportRapide({
               {etat.lignes.map((l, i) => (
                 <li key={i} className="flex flex-wrap items-center gap-2">
                   {l.id ? (
-                    <Link href={`/admin/exercices/${l.id}`} className="font-semibold text-accent underline">
+                    <Link href={`/admin/${l.type === "lecon" ? "lecons" : "exercices"}/${l.id}`} className="font-semibold text-accent underline">
                       <bdi>{l.titre}</bdi>
                     </Link>
                   ) : (
@@ -188,11 +191,12 @@ function ApercuImport({
   return (
     <section className="flex flex-col gap-3">
       <h2 className="font-semibold">
-        {t("apercu")} · <bdi>{exercice.original.titre}</bdi>
+        {t(`type_${exercice.type}`)} · <bdi>{exercice.original.titre}</bdi>
       </h2>
       <p className="text-sm text-muted">
         {nomMatiere(matiere, langue)} · <bdi>{exercice.chapitre || t("sansChapitre")}</bdi>
-        {exercice.chapitre && nouveauChapitre && ` (${t("nouveauChapitre")})`} · {exercice.difficulte}/5
+        {exercice.chapitre && nouveauChapitre && ` (${t("nouveauChapitre")})`}
+        {exercice.type !== "lecon" && ` · ${exercice.difficulte}/5`}
       </p>
       {dejaExistant && <Message type="erreur">{t("dejaExistant")}</Message>}
       <ApercuTextes textes={exercice.original} langue={exercice.langue} />

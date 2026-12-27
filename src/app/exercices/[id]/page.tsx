@@ -18,6 +18,7 @@ import { bilingue, titreBilingue } from "@/lib/bilingue";
 import { infosMatiere, matiereDe, nomMatiere } from "@/lib/matieres";
 import { photosDesTentatives } from "@/lib/photos";
 import { prochaineRevision, type Essai } from "@/lib/revision";
+import { rubriqueDe, typeDe } from "@/lib/rubriques";
 import { createClient } from "@/lib/supabase/server";
 import type { AutoEvaluation, Chapitre } from "@/lib/types";
 import { FicheExercice, type Tentative } from "./FicheExercice";
@@ -38,6 +39,7 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
 
   const chapitre = ex.chapitres as unknown as Chapitre | null;
   const matiere = matiereDe(chapitre ?? ex);
+  const type = typeDe(ex);
   const interfaceLangue = (await getLocale()) as Locale;
   const langue = ex.langue as Locale;
   const estBilingue = Boolean(ex.enonce_trad?.trim());
@@ -48,7 +50,7 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
     id: ex.id as string,
     titre: titreBilingue(ex),
     enonce: bilingue(langue, ex.enonce, ex.enonce_trad),
-    enTete: [nomMatiere(matiere, interfaceLangue), chapitre?.nom, `${ex.difficulte}/5`].filter(Boolean).join(" · "),
+    enTete: [nomMatiere(matiere, interfaceLangue), type === "sujet" && t("sujet"), chapitre?.nom, `${ex.difficulte}/5`].filter(Boolean).join(" · "),
     calcul: Boolean(infosMatiere(matiere).calcul),
   };
 
@@ -71,7 +73,7 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
           <div className="flex flex-wrap gap-3">
             <BasculeVersion />
             <BoutonImprimer />
-            <Link href={`/exercices?matiere=${matiere}`} className={boutonSecondaire}>
+            <Link href={`/${rubriqueDe(type)}?matiere=${matiere}`} className={boutonSecondaire}>
               {t("retourListe")}
             </Link>
           </div>
