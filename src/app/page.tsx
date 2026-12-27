@@ -9,6 +9,7 @@ import { getProfilCourant } from "@/lib/auth";
 import type { LigneExercice } from "@/lib/bilingue";
 import type { Locale } from "@/i18n/config";
 import { MATIERES, matiereDe, nomMatiere } from "@/lib/matieres";
+import { typeDe } from "@/lib/rubriques";
 import { parExercice, prochaineRevision, type Essai } from "@/lib/revision";
 import { createClient } from "@/lib/supabase/server";
 import { toutLire } from "@/lib/toutLire";
@@ -17,6 +18,7 @@ type LigneListe = LigneExercice & {
   id: string;
   chapitre_nom: string | null;
   matiere?: string | null;
+  type?: string | null;
 };
 
 const MAX_A_FAIRE = 5;
@@ -66,11 +68,12 @@ export default async function Accueil() {
   const aReviser = revisions.filter((r) => r.revision.due);
   const prochaines = revisions.filter((r) => !r.revision.due).slice(0, MAX_PROCHAINES);
   const aContinuer = suivis.filter((s) => s.dernier && !s.dernier.auto_evaluation);
-  const nouveaux = suivis.filter((s) => !s.dernier);
+  // Les sujets d'examen se choisissent dans leur rubrique : ils ne sont pas proposés dans « À faire »
+  const nouveaux = suivis.filter((s) => !s.dernier && typeDe(s.exercice) === "exercice");
   const aFaire = alterner(nouveaux.map((s) => s.exercice)).slice(0, MAX_A_FAIRE);
   // Matière, puis un détail (chapitre, motif de révision, date...)
   const noter = (e: LigneListe, detail?: string | null) =>
-    [nomMatiere(matiereDe(e), langue), detail].filter(Boolean).join(" · ");
+    [nomMatiere(matiereDe(e), langue), typeDe(e) === "sujet" && t("sujet"), detail].filter(Boolean).join(" · ");
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-10">

@@ -9,9 +9,14 @@ import { couleurMatiere, IconeMatiere, styleMatiere } from "@/components/IconeMa
 import { ListeMatieres } from "@/components/ListeMatieres";
 import type { Locale } from "@/i18n/config";
 import { estMatiere, MATIERE_PAR_DEFAUT, MATIERES, type CodeMatiere, type ResumeMatiere } from "@/lib/matieres";
+import { RUBRIQUES } from "@/lib/rubriques";
 
 // Pages qui se filtrent avec ?matiere=... : la barre y change la matière sans quitter la page
-const PAGES_FILTREES = ["/exercices", "/admin/exercices", "/admin/chapitres", "/admin/statistiques"];
+const PAGES_FILTREES = [
+  ...RUBRIQUES.flatMap((r) => [`/${r}`, `/admin/${r}`]),
+  "/admin/chapitres",
+  "/admin/statistiques",
+];
 
 /**
  * Choix de la matière, sur toutes les pages : une barre en haut, et une liste avec les chapitres sur le côté.
@@ -35,7 +40,9 @@ export function NavMatieres({ matiere, admin }: { matiere?: CodeMatiere; admin: 
 
   const lien = (code: CodeMatiere | null) => {
     // Les chapitres se gèrent matière par matière : « Toutes » y ramène aux exercices
-    const base = filtree && (code || chemin !== "/admin/chapitres") ? chemin : admin ? "/admin/exercices" : "/exercices";
+    // Depuis une leçon, on reste dans les leçons ; sinon on va aux exercices
+    const rubrique = /^(\/admin)?\/lecons(\/|$)/.test(chemin) ? "lecons" : "exercices";
+    const base = filtree && (code || chemin !== "/admin/chapitres") ? chemin : `${admin ? "/admin" : ""}/${rubrique}`;
     const params = new URLSearchParams();
     const eleve = base === "/admin/statistiques" && recherche.get("eleve");
     if (eleve) params.set("eleve", eleve);

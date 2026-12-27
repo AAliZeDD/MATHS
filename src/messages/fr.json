@@ -74,7 +74,7 @@
     "supprimer": "Supprimer",
     "aucun": "Aucun chapitre pour l'instant.",
     "noteSuppression": "Supprimer un chapitre ne supprime pas ses exercices : ils deviennent « sans chapitre ».",
-    "migration": "Pour ajouter des chapitres dans cette matière, colle d'abord le fichier SQL n° 6 dans Supabase."
+    "migration": "Pour ajouter des chapitres dans cette matière, colle d'abord le fichier SQL n° 7 dans Supabase."
   },
   "ExercicesAdmin": {
     "titre": "Exercices",
@@ -86,7 +86,12 @@
     "brouillon": "En préparation",
     "aucun": "Aucun exercice pour l'instant.",
     "importer": "Import rapide",
-    "aucunMatiere": "Aucun exercice dans cette matière pour l'instant."
+    "aucunMatiere": "Aucun exercice dans cette matière pour l'instant.",
+    "titreSujets": "Sujets d'examen",
+    "ajouterSujet": "Ajouter un sujet",
+    "aucunSujet": "Aucun sujet d'examen pour l'instant.",
+    "aucunSujetMatiere": "Aucun sujet d'examen dans cette matière pour l'instant.",
+    "migration": "Pour ajouter des sujets d'examen, colle d'abord le fichier SQL n° 7 dans Supabase."
   },
   "Editeur": {
     "nouveau": "Nouvel exercice",
@@ -129,8 +134,13 @@
     "traductionMultiple": "Colle un seul exercice à la fois ici.",
     "nombreDifferent": "Il faut {indices} indice(s) et {points} point(s), comme dans la version originale.",
     "aucunElement": "Rien à traduire : la version originale n'en a pas.",
-    "erreur_migration": "Pour enregistrer une traduction ou une autre matière que les maths, colle d'abord le fichier SQL n° 6 dans Supabase.",
-    "matiere": "Matière"
+    "erreur_migration": "Pour enregistrer une traduction, un sujet d'examen ou une autre matière que les maths, colle d'abord le fichier SQL n° 7 dans Supabase.",
+    "matiere": "Matière",
+    "type": "Type",
+    "type_exercice": "Exercice",
+    "type_sujet": "Sujet d'examen",
+    "nouveauSujet": "Nouveau sujet d'examen",
+    "modifierSujet": "Modifier le sujet d'examen"
   },
   "Liste": {
     "titre": "Exercices",
@@ -144,8 +154,11 @@
     "niveau": "Difficulté {n}/5",
     "nonPublie": "non publié",
     "aucun": "Aucun exercice pour l'instant.",
-    "aucunFiltre": "Aucun exercice ne correspond à ces filtres.",
-    "bilingue": "français et arabe"
+    "aucunFiltre": "Aucun résultat avec ces filtres.",
+    "bilingue": "français et arabe",
+    "titreSujets": "Sujets d'examen",
+    "ajouterSujet": "Ajouter un sujet",
+    "aucunSujet": "Aucun sujet d'examen pour l'instant."
   },
   "Statut": {
     "nouveau": "Nouveau",
@@ -203,7 +216,8 @@
     "erreur_redaction": "Rédaction ou justification",
     "aRefaireMaintenant": "C'est le moment de le refaire. Essaie sans regarder la correction.",
     "reviendra": "Cet exercice reviendra sur ton accueil le {date}.",
-    "revoirCorrection": "Revoir la correction"
+    "revoirCorrection": "Revoir la correction",
+    "sujet": "Sujet d'examen"
   },
   "Photos": {
     "photo": "Photo du brouillon",
@@ -272,42 +286,47 @@
     "motif_verification": "Réussi après un échec : vérifie que c'est acquis",
     "brouillonAFinir": "Brouillon à terminer",
     "bilanAFaire": "Correction à lire et bilan à faire",
-    "aucunExercice": "Aucun exercice pour l'instant."
+    "aucunExercice": "Aucun exercice pour l'instant.",
+    "sujet": "Sujet d'examen"
   },
   "Import": {
     "titre": "Import rapide",
-    "aide": "Colle un ou plusieurs exercices complets d'un coup. Pour obtenir ce format, copie la consigne et donne-la à Claude avec l'énoncé.",
+    "aide": "Colle un ou plusieurs exercices, sujets d'examen ou leçons d'un coup. Pour obtenir ce format, copie la consigne et donne-la à Claude avec ton texte.",
     "copierConsigne": "Copier la consigne pour Claude",
     "copiee": "Consigne copiée",
     "copieImpossible": "La copie a échoué. Sélectionne le modèle ci-dessous et copie-le.",
     "voirModele": "Voir un exemple du format",
     "coller": "Texte à importer",
     "publier": "Publier tout de suite (visible par l'élève)",
-    "importer": "{n, plural, =0 {Importer} one {Importer cet exercice} other {Importer les # exercices}}",
+    "importer": "{n, plural, =0 {Importer} one {Importer} other {Importer les # textes}}",
     "enCours": "Import…",
     "apercu": "Aperçu",
     "ligne": "Ligne {n}",
     "nouveauChapitre": "nouveau chapitre, il sera créé",
     "sansChapitre": "Sans chapitre",
-    "dejaExistant": "Un exercice porte déjà ce titre : vérifie que tu ne l'importes pas deux fois.",
-    "migration": "Ce texte contient une traduction ou une autre matière que les maths. Colle d'abord le fichier SQL n° 6 dans Supabase.",
+    "dejaExistant": "Ce titre existe déjà sur le site : vérifie que tu ne l'importes pas deux fois.",
+    "migration": "Ce texte contient une leçon, un sujet d'examen, une traduction ou une autre matière que les maths. Colle d'abord le fichier SQL n° 7 dans Supabase.",
     "resultat": "Résultat",
     "importe": "importé",
     "echec": "pas importé : l'enregistrement a échoué, réessaie",
     "erreur_nonAutorise": "Action réservée à l'admin.",
     "erreur_format": "Le texte contient des erreurs : corrige-les puis réessaie.",
     "erreur_base": "L'import a échoué. Réessaie.",
-    "pb_vide": "Aucune balise trouvée. Le texte doit commencer par @exercice.",
+    "pb_vide": "Aucune balise trouvée. Le texte doit commencer par @exercice, @sujet ou @lecon.",
     "pb_texteAvantBalise": "Texte placé avant la première balise : « {detail} »",
     "pb_baliseInconnue": "Balise inconnue : {detail}",
     "pb_baliseEnDouble": "Balise présente deux fois : {detail}. Il manque peut-être @exercice entre deux exercices.",
     "pb_langue": "Langue « {detail} » : écris fr ou ar.",
     "pb_difficulte": "Difficulté « {detail} » : écris un nombre de 1 à 5.",
     "pb_titre": "Il manque le titre (@titre).",
-    "pb_enonce": "Il manque l'énoncé dans une des langues : {detail}",
+    "pb_enonce": "Il manque le texte (@enonce ou @contenu) dans une des langues : {detail}",
     "pb_nombreIndices": "Il faut autant d'indices dans les deux langues : {detail}",
     "pb_nombrePoints": "Il faut autant de points à retenir dans les deux langues : {detail}",
-    "pb_matiere": "Matière inconnue : « {detail} ». Écris par exemple physique, sciences ou anglais."
+    "pb_matiere": "Matière inconnue : « {detail} ». Écris par exemple physique, sciences ou anglais.",
+    "type_exercice": "Exercice",
+    "type_sujet": "Sujet d'examen",
+    "type_lecon": "Leçon",
+    "pb_pasDansLecon": "{detail} ne va pas dans une leçon : mets tout dans @contenu."
   },
   "Stats": {
     "titre": "Statistiques",
@@ -330,7 +349,7 @@
     "erreursFrequentes": "Erreurs les plus fréquentes",
     "aideErreurs": "Type d'erreur choisi par l'élève à la fin d'un essai raté ou à moitié réussi.",
     "pasDeType": "Aucun type d'erreur indiqué pour l'instant.",
-    "typeMigration": "Pour compter les types d'erreur, colle le fichier SQL n° 6 dans Supabase.",
+    "typeMigration": "Pour compter les types d'erreur, colle le fichier SQL n° 7 dans Supabase.",
     "surtoutEn": "surtout en : {chapitre}",
     "bloquants": "Exercices qui bloquent",
     "nbEchecs": "{n, plural, one {# essai non réussi} other {# essais non réussis}}",
@@ -338,7 +357,8 @@
     "dernieresErreurs": "Ce qu'il a écrit dans « Mon erreur »",
     "pasErreurs": "Rien d'écrit pour l'instant.",
     "parMatiere": "Résultats par matière",
-    "aucuneMatiere": "{nom} n'a encore terminé aucun exercice dans cette matière."
+    "aucuneMatiere": "{nom} n'a encore terminé aucun exercice dans cette matière.",
+    "sujets": "Sujets d'examen"
   },
   "Matieres": {
     "choisir": "Matière",
@@ -350,7 +370,6 @@
     "chapitresDe": "Chapitres · {matiere}",
     "aucunChapitre": "Pas encore de chapitre.",
     "sansChapitre": "Sans chapitre",
-    "tousLesExercices": "Tous les exercices",
     "gererChapitres": "Gérer les chapitres",
     "liste": "Liste",
     "ouvrirListe": "Ouvrir la liste des matières",
@@ -358,5 +377,34 @@
     "chargement": "Chargement…",
     "erreurListe": "La liste n'a pas pu être lue. Ferme-la puis rouvre-la.",
     "coef": "coef. {n}"
+  },
+  "Rubriques": {
+    "choisir": "Rubrique",
+    "lecons": "Leçons",
+    "exercices": "Exercices",
+    "sujets": "Sujets d'examen"
+  },
+  "Lecons": {
+    "titre": "Leçons",
+    "ajouter": "Ajouter une leçon",
+    "nouvelle": "Nouvelle leçon",
+    "modifier": "Modifier la leçon",
+    "voir": "Voir la leçon",
+    "retour": "Toutes les leçons",
+    "toutesMatiere": "Toutes les leçons de la matière",
+    "chapitres": "Chapitres",
+    "importer": "Import rapide",
+    "sansChapitre": "Sans chapitre",
+    "publie": "Publiée",
+    "brouillon": "En préparation",
+    "aucune": "Aucune leçon pour l'instant.",
+    "aucuneChapitre": "Aucune leçon dans ce chapitre pour l'instant.",
+    "langue": "Langue de la leçon",
+    "contenu": "Texte de la leçon",
+    "aideContenu": "Titre : ## Mon titre. Gras : **texte**. Liste : - point. Formules : $x^2$ dans la ligne, $$...$$ pour une formule centrée.",
+    "confirmerSuppression": "Supprimer cette leçon ? Cette action est définitive.",
+    "exercicesChapitre": "S'entraîner sur ce chapitre",
+    "exercicesMatiere": "S'entraîner dans cette matière",
+    "migration": "Pour ajouter des leçons, colle d'abord le fichier SQL n° 7 dans Supabase."
   }
 }

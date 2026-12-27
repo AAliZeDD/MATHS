@@ -40,6 +40,10 @@ Puis ouvrir http://localhost:3000.
 - [x] Étape 10 : QR code + déploiement
 - [x] V2 : accueil « À réviser / À faire », exercices bilingues, import rapide, statistiques
 
+## Rubriques
+
+Chaque matière a des leçons (table `lecons`, lecture libre), des exercices et des sujets d'examen (table `exercices`, colonne `type`). Dans l'import rapide : `@lecon`, `@exercice` ou `@sujet`.
+
 ## Matières
 
 Liste, noms et coefficients dans `src/lib/matieres.ts`. La base garde seulement le code de la matière, sur le chapitre et sur l'exercice.

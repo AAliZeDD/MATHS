@@ -1,6 +1,7 @@
 import type { LigneExercice } from "@/lib/bilingue";
 import { matiereDe, type CodeMatiere } from "@/lib/matieres";
 import { jourDe, parExercice, prochaineRevision, type Essai } from "@/lib/revision";
+import { typeDe } from "@/lib/rubriques";
 import type { AutoEvaluation, TypeErreur } from "@/lib/types";
 
 export type EssaiStat = Essai & { id: string; mon_erreur: string | null; type_erreur?: TypeErreur | null };
@@ -10,8 +11,10 @@ export type ExerciceStat = LigneExercice & {
   chapitre_id: string | null;
   chapitre_nom: string | null;
   matiere?: string | null;
+  type?: string | null;
 };
 
+export const SUJETS = "sujets";
 type Resultats = { total: number } & Record<AutoEvaluation, number>;
 export type StatChapitre = { id: string | null; nom: string | null } & Resultats;
 export type StatMatiere = { code: CodeMatiere } & Resultats;
@@ -39,10 +42,12 @@ export function calculerStats(
   let aReviser = 0;
 
   for (const exercice of publies) {
-    let chapitre = chapitres.get(exercice.chapitre_id);
+    // Les sujets d'examen ont leur propre barre, à côté des chapitres
+    const id = typeDe(exercice) === "sujet" ? SUJETS : exercice.chapitre_id;
+    let chapitre = chapitres.get(id);
     if (!chapitre) {
-      chapitre = { id: exercice.chapitre_id, nom: exercice.chapitre_nom, total: 0, reussi: 0, moitie: 0, rate: 0 };
-      chapitres.set(exercice.chapitre_id, chapitre);
+      chapitre = { id, nom: exercice.chapitre_nom, total: 0, reussi: 0, moitie: 0, rate: 0 };
+      chapitres.set(id, chapitre);
     }
     chapitre.total++;
     const code = matiereDe(exercice);

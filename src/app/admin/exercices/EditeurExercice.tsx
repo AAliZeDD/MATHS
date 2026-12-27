@@ -130,6 +130,17 @@ export function EditeurExercice({ initial, chapitres }: { initial: ExerciceEditi
           <>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium">{t("type")}</span>
+                <select
+                  value={ex.type}
+                  onChange={(e) => maj("type", e.target.value as ExerciceEdition["type"])}
+                  className={`${champ} min-h-11`}
+                >
+                  <option value="exercice">{t("type_exercice")}</option>
+                  <option value="sujet">{t("type_sujet")}</option>
+                </select>
+              </label>
+              <label className="flex flex-col gap-1.5">
                 <span className="text-sm font-medium">{t("matiere")}</span>
                 <select
                   value={ex.matiere}
@@ -289,6 +300,7 @@ export function EditeurExercice({ initial, chapitres }: { initial: ExerciceEditi
             }}
           >
             <input type="hidden" name="id" value={ex.id} />
+            <input type="hidden" name="type" value={ex.type} />
             <button type="submit" className={`${boutonSecondaire} text-danger`}>
               {t("supprimer")}
             </button>

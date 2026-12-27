@@ -2,6 +2,7 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { isLocale } from "@/i18n/config";
 import { MATIERE_PAR_DEFAUT, matiereDe } from "@/lib/matieres";
+import { typeDe } from "@/lib/rubriques";
 import type { ExerciceEdition, TextesExercice } from "@/lib/types";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -14,7 +15,13 @@ export const traductionDisponible = (supabase: Supabase) => colonneExiste(supaba
 // Les matières existent-elles en base (migration 6 appliquée) ? Sinon tout reste en maths.
 export const matieresDisponibles = (supabase: Supabase) => colonneExiste(supabase, "matiere");
 
-async function colonneExiste(supabase: Supabase, colonne: "titre_trad" | "matiere"): Promise<boolean | null> {
+// Les sujets d'examen existent-ils en base (migration 7 appliquée) ?
+export const sujetsDisponibles = (supabase: Supabase) => colonneExiste(supabase, "type");
+
+async function colonneExiste(
+  supabase: Supabase,
+  colonne: "titre_trad" | "matiere" | "type",
+): Promise<boolean | null> {
   const { error } = await supabase.from("exercices").select(colonne).limit(1);
   if (!error) return true;
   return error.code === "42703" || error.code === "PGRST204" ? false : null;
@@ -43,8 +50,14 @@ export async function ecrireExercice(
   if (!titre) return { erreur: "titre" };
 
   const matiere = matiereDe(donnees);
-  const [bilingue, avecMatieres] = await Promise.all([traductionDisponible(supabase), matieresDisponibles(supabase)]);
-  if (bilingue === null || avecMatieres === null) return { erreur: "base" };
+  const type = typeDe(donnees);
+  const [bilingue, avecMatieres, avecSujets] = await Promise.all([
+    traductionDisponible(supabase),
+    matieresDisponibles(supabase),
+    sujetsDisponibles(supabase),
+  ]);
+  if (bilingue === null || avecMatieres === null || avecSujets === null) return { erreur: "base" };
+  if (!avecSujets && type === "sujet") return { erreur: "migration" };
   if (!avecMatieres && matiere !== MATIERE_PAR_DEFAUT) return { erreur: "migration" };
   if (!bilingue && aUneTraduction(donnees.traduction)) return { erreur: "migration" };
   const trad = donnees.traduction;
@@ -61,6 +74,7 @@ export async function ecrireExercice(
       enonce: String(donnees.enonce ?? ""),
       publie: Boolean(donnees.publie),
       ...(avecMatieres && { matiere }),
+      ...(avecSujets && { type }),
     },
     { titre_trad: texte(trad?.titre) || null, enonce_trad: texte(trad?.enonce) || null },
   );

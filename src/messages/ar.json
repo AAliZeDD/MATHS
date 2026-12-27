@@ -74,7 +74,7 @@
     "supprimer": "حذف",
     "aucun": "لا توجد فصول حاليًا.",
     "noteSuppression": "حذف فصل لا يحذف تمارينه: تصبح « بدون فصل ».",
-    "migration": "لإضافة فصول في هذه المادة، الصق أولًا ملف SQL رقم 6 في Supabase."
+    "migration": "لإضافة فصول في هذه المادة، الصق أولًا ملف SQL رقم 7 في Supabase."
   },
   "ExercicesAdmin": {
     "titre": "التمارين",
@@ -86,7 +86,12 @@
     "brouillon": "قيد التحضير",
     "aucun": "لا توجد تمارين حاليًا.",
     "importer": "استيراد سريع",
-    "aucunMatiere": "لا توجد تمارين في هذه المادة حاليًا."
+    "aucunMatiere": "لا توجد تمارين في هذه المادة حاليًا.",
+    "titreSujets": "مواضيع الامتحانات",
+    "ajouterSujet": "إضافة موضوع",
+    "aucunSujet": "لا توجد مواضيع امتحانات حاليًا.",
+    "aucunSujetMatiere": "لا توجد مواضيع امتحانات في هذه المادة حاليًا.",
+    "migration": "لإضافة مواضيع الامتحانات، الصق أولًا ملف SQL رقم 7 في Supabase."
   },
   "Editeur": {
     "nouveau": "تمرين جديد",
@@ -129,8 +134,13 @@
     "traductionMultiple": "الصق تمرينًا واحدًا فقط هنا.",
     "nombreDifferent": "يجب أن يكون عدد التلميحات {indices} وعدد النقاط {points} كما في النسخة الأصلية.",
     "aucunElement": "لا شيء للترجمة: النسخة الأصلية فارغة هنا.",
-    "erreur_migration": "لحفظ ترجمة أو مادة غير الرياضيات، الصق أولًا ملف SQL رقم 6 في Supabase.",
-    "matiere": "المادة"
+    "erreur_migration": "لحفظ ترجمة أو موضوع امتحان أو مادة غير الرياضيات، الصق أولًا ملف SQL رقم 7 في Supabase.",
+    "matiere": "المادة",
+    "type": "النوع",
+    "type_exercice": "تمرين",
+    "type_sujet": "موضوع امتحان",
+    "nouveauSujet": "موضوع امتحان جديد",
+    "modifierSujet": "تعديل موضوع الامتحان"
   },
   "Liste": {
     "titre": "التمارين",
@@ -144,8 +154,11 @@
     "niveau": "الصعوبة {n}/5",
     "nonPublie": "غير منشور",
     "aucun": "لا توجد تمارين حاليًا.",
-    "aucunFiltre": "لا يوجد تمرين يطابق هذه الاختيارات.",
-    "bilingue": "بالعربية والفرنسية"
+    "aucunFiltre": "لا توجد نتائج لهذه الاختيارات.",
+    "bilingue": "بالعربية والفرنسية",
+    "titreSujets": "مواضيع الامتحانات",
+    "ajouterSujet": "إضافة موضوع",
+    "aucunSujet": "لا توجد مواضيع امتحانات حاليًا."
   },
   "Statut": {
     "nouveau": "جديد",
@@ -203,7 +216,8 @@
     "erreur_redaction": "التحرير أو التبرير",
     "aRefaireMaintenant": "حان وقت إعادته. حاول دون النظر إلى الحل.",
     "reviendra": "سيعود هذا التمرين إلى صفحتك الرئيسية يوم {date}.",
-    "revoirCorrection": "إعادة قراءة الحل"
+    "revoirCorrection": "إعادة قراءة الحل",
+    "sujet": "موضوع امتحان"
   },
   "Photos": {
     "photo": "صورة المسودة",
@@ -272,42 +286,47 @@
     "motif_verification": "نجحت بعد خطأ: تأكد أنك أتقنته",
     "brouillonAFinir": "مسودة غير مكتملة",
     "bilanAFaire": "اقرأ الحل ثم أكمل الحصيلة",
-    "aucunExercice": "لا توجد تمارين حاليًا."
+    "aucunExercice": "لا توجد تمارين حاليًا.",
+    "sujet": "موضوع امتحان"
   },
   "Import": {
     "titre": "استيراد سريع",
-    "aide": "الصق تمرينًا كاملًا أو أكثر دفعة واحدة. للحصول على هذا الشكل، انسخ التعليمات وأعطها لـ Claude مع نص التمرين.",
+    "aide": "الصق تمرينًا أو موضوع امتحان أو درسًا، أو عدة نصوص دفعة واحدة. للحصول على هذا الشكل، انسخ التعليمات وأعطها لـ Claude مع نصك.",
     "copierConsigne": "نسخ التعليمات لـ Claude",
     "copiee": "تم النسخ",
     "copieImpossible": "فشل النسخ. حدّد النموذج أدناه وانسخه.",
     "voirModele": "عرض مثال",
     "coller": "النص المراد استيراده",
     "publier": "نشر مباشرة (يراه التلميذ)",
-    "importer": "{n, plural, =0 {استيراد} one {استيراد هذا التمرين} two {استيراد التمرينين} few {استيراد # تمارين} other {استيراد # تمرينًا}}",
+    "importer": "{n, plural, =0 {استيراد} one {استيراد} two {استيراد النصين} few {استيراد # نصوص} other {استيراد # نصًا}}",
     "enCours": "جارٍ الاستيراد…",
     "apercu": "معاينة",
     "ligne": "السطر {n}",
     "nouveauChapitre": "فصل جديد، سيُنشأ",
     "sansChapitre": "بدون فصل",
-    "dejaExistant": "يوجد تمرين بهذا العنوان: تأكد أنك لا تستورده مرتين.",
-    "migration": "هذا النص يحتوي على ترجمة أو مادة غير الرياضيات. الصق أولًا ملف SQL رقم 6 في Supabase.",
+    "dejaExistant": "هذا العنوان موجود في الموقع: تأكد أنك لا تستورده مرتين.",
+    "migration": "هذا النص يحتوي على درس أو موضوع امتحان أو ترجمة أو مادة غير الرياضيات. الصق أولًا ملف SQL رقم 7 في Supabase.",
     "resultat": "النتيجة",
     "importe": "تم الاستيراد",
     "echec": "لم يُستورد: فشل الحفظ، أعد المحاولة",
     "erreur_nonAutorise": "هذا الإجراء خاص بالمشرف.",
     "erreur_format": "النص يحتوي على أخطاء: صححها ثم أعد المحاولة.",
     "erreur_base": "فشل الاستيراد. أعد المحاولة.",
-    "pb_vide": "لم يُعثر على أي وسم. يجب أن يبدأ النص بـ @exercice.",
+    "pb_vide": "لم يُعثر على أي وسم. يجب أن يبدأ النص بـ @exercice أو @sujet أو @lecon.",
     "pb_texteAvantBalise": "نص قبل أول وسم: « {detail} »",
     "pb_baliseInconnue": "وسم غير معروف: {detail}",
     "pb_baliseEnDouble": "وسم مكرر: {detail}. ربما ينقص @exercice بين تمرينين.",
     "pb_langue": "اللغة « {detail} »: اكتب fr أو ar.",
     "pb_difficulte": "الصعوبة « {detail} »: اكتب رقمًا من 1 إلى 5.",
     "pb_titre": "العنوان ناقص (@titre).",
-    "pb_enonce": "نص التمرين ناقص في إحدى اللغتين: {detail}",
+    "pb_enonce": "النص ناقص (@enonce أو @contenu) في إحدى اللغتين: {detail}",
     "pb_nombreIndices": "يجب أن يتساوى عدد التلميحات في اللغتين: {detail}",
     "pb_nombrePoints": "يجب أن يتساوى عدد النقاط المهمة في اللغتين: {detail}",
-    "pb_matiere": "مادة غير معروفة: « {detail} ». اكتب مثلًا physique أو sciences أو anglais."
+    "pb_matiere": "مادة غير معروفة: « {detail} ». اكتب مثلًا physique أو sciences أو anglais.",
+    "type_exercice": "تمرين",
+    "type_sujet": "موضوع امتحان",
+    "type_lecon": "درس",
+    "pb_pasDansLecon": "{detail} لا يوضع في درس: ضع كل النص في @contenu."
   },
   "Stats": {
     "titre": "الإحصائيات",
@@ -330,7 +349,7 @@
     "erreursFrequentes": "الأخطاء الأكثر تكرارًا",
     "aideErreurs": "نوع الخطأ الذي يختاره التلميذ بعد محاولة لم تنجح كليًا.",
     "pasDeType": "لم يُحدد أي نوع خطأ بعد.",
-    "typeMigration": "لحساب أنواع الأخطاء، الصق ملف SQL رقم 6 في Supabase.",
+    "typeMigration": "لحساب أنواع الأخطاء، الصق ملف SQL رقم 7 في Supabase.",
     "surtoutEn": "خاصة في: {chapitre}",
     "bloquants": "تمارين صعبة عليه",
     "nbEchecs": "{n, plural, one {محاولة واحدة غير ناجحة} two {محاولتان غير ناجحتين} few {# محاولات غير ناجحة} other {# محاولة غير ناجحة}}",
@@ -338,7 +357,8 @@
     "dernieresErreurs": "ما كتبه في « خطئي »",
     "pasErreurs": "لا شيء حاليًا.",
     "parMatiere": "النتائج حسب المادة",
-    "aucuneMatiere": "لم ينهِ {nom} أي تمرين في هذه المادة بعد."
+    "aucuneMatiere": "لم ينهِ {nom} أي تمرين في هذه المادة بعد.",
+    "sujets": "مواضيع الامتحانات"
   },
   "Matieres": {
     "choisir": "المادة",
@@ -350,7 +370,6 @@
     "chapitresDe": "الفصول · {matiere}",
     "aucunChapitre": "لا توجد فصول بعد.",
     "sansChapitre": "بدون فصل",
-    "tousLesExercices": "كل التمارين",
     "gererChapitres": "إدارة الفصول",
     "liste": "القائمة",
     "ouvrirListe": "فتح قائمة المواد",
@@ -358,5 +377,34 @@
     "chargement": "جارٍ التحميل…",
     "erreurListe": "تعذّر تحميل القائمة. أغلقها ثم افتحها من جديد.",
     "coef": "المعامل {n}"
+  },
+  "Rubriques": {
+    "choisir": "القسم",
+    "lecons": "الدروس",
+    "exercices": "التمارين",
+    "sujets": "مواضيع الامتحانات"
+  },
+  "Lecons": {
+    "titre": "الدروس",
+    "ajouter": "إضافة درس",
+    "nouvelle": "درس جديد",
+    "modifier": "تعديل الدرس",
+    "voir": "عرض الدرس",
+    "retour": "كل الدروس",
+    "toutesMatiere": "كل دروس المادة",
+    "chapitres": "الفصول",
+    "importer": "استيراد سريع",
+    "sansChapitre": "بدون فصل",
+    "publie": "منشور",
+    "brouillon": "قيد التحضير",
+    "aucune": "لا توجد دروس حاليًا.",
+    "aucuneChapitre": "لا توجد دروس في هذا الفصل حاليًا.",
+    "langue": "لغة الدرس",
+    "contenu": "نص الدرس",
+    "aideContenu": "عنوان: ## عنواني. خط عريض: **نص**. قائمة: - نقطة. الصيغ: $x^2$ داخل السطر، و $$...$$ لصيغة في الوسط.",
+    "confirmerSuppression": "حذف هذا الدرس؟ هذا الإجراء نهائي.",
+    "exercicesChapitre": "تدرّب على هذا الفصل",
+    "exercicesMatiere": "تدرّب في هذه المادة",
+    "migration": "لإضافة دروس، الصق أولًا ملف SQL رقم 7 في Supabase."
   }
 }

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { couleurMatiere, IconeMatiere, styleMatiere } from "@/components/IconeMatiere";
 import type { Locale } from "@/i18n/config";
 import { MATIERES, type CodeMatiere, type ResumeMatiere } from "@/lib/matieres";
+import { RUBRIQUES } from "@/lib/rubriques";
 
 const grandEcran = () => window.matchMedia("(min-width: 48rem)").matches;
 
@@ -30,6 +31,7 @@ export function ListeMatieres({
   fermer: () => void;
 }) {
   const t = useTranslations("Matieres");
+  const tr = useTranslations("Rubriques");
   const langue = useLocale() as Locale;
   const router = useRouter();
   const [ouverte, setOuverte] = useState<CodeMatiere | null>(choisie);
@@ -82,7 +84,9 @@ export function ListeMatieres({
                 <span className="truncate text-xs text-text/80">
                   {t("coef", { n: m.coefficient })}
                   {resume &&
-                    ` · ${resume.total > 0 ? t("avancement", { n: resume.reussis, total: resume.total }) : t("vide")}`}
+                    ` · ${resume.exercices.total > 0
+                          ? t("avancement", { n: resume.exercices.reussis, total: resume.exercices.total })
+                          : t("vide")}`}
                 </span>
               </span>
               <ChevronDown
@@ -99,6 +103,22 @@ export function ListeMatieres({
                   i < MATIERES.length / 2 ? "md:top-0" : "md:bottom-0"
                 }`}
               >
+                <ul className="mb-2 grid grid-cols-3 gap-1.5">
+                  {RUBRIQUES.map((r) => (
+                    <li key={r}>
+                      <Link
+                        href={`${admin ? "/admin" : ""}/${r}?matiere=${m.code}`}
+                        onClick={fermer}
+                        className="flex h-full min-h-14 flex-col items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--m)_16%,var(--card))] px-1 py-1.5 text-center text-xs font-semibold hover:outline-2 hover:outline-[var(--m)]"
+                      >
+                        <span className="text-lg leading-tight">
+                          {resume ? (r === "lecons" ? resume.lecons : resume[r].total) : "…"}
+                        </span>
+                        {tr(r)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
                 <p className="px-2 pb-1 text-sm font-semibold">{t("chapitresDe", { matiere: m[langue] })}</p>
                 {resume && resume.chapitres.length > 0 ? (
                   <ul>
@@ -122,24 +142,15 @@ export function ListeMatieres({
                     {resume ? t("aucunChapitre") : resumes === "erreur" ? t("erreurListe") : t("chargement")}
                   </p>
                 )}
-                <div className="mt-1 flex flex-wrap gap-x-4 border-t border-border pt-1">
+                {admin && (
                   <Link
-                    href={`${admin ? "/admin/exercices" : "/exercices"}?matiere=${m.code}`}
+                    href={`/admin/chapitres?matiere=${m.code}`}
                     onClick={fermer}
-                    className="inline-flex min-h-11 items-center px-2 text-sm font-semibold underline underline-offset-4"
+                    className="mt-1 flex min-h-11 items-center border-t border-border px-2 text-sm font-semibold underline underline-offset-4"
                   >
-                    {t("tousLesExercices")}
+                    {t("gererChapitres")}
                   </Link>
-                  {admin && (
-                    <Link
-                      href={`/admin/chapitres?matiere=${m.code}`}
-                      onClick={fermer}
-                      className="inline-flex min-h-11 items-center px-2 text-sm font-semibold underline underline-offset-4"
-                    >
-                      {t("gererChapitres")}
-                    </Link>
-                  )}
-                </div>
+                )}
               </div>
             )}
           </li>
