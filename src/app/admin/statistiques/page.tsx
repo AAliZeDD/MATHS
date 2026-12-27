@@ -1,20 +1,27 @@
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { ChoixMatiere } from "@/components/ChoixMatiere";
 import { EnTete } from "@/components/EnTete";
 import { TitreExercice } from "@/components/TitreExercice";
 import { carte } from "@/components/ui";
 import { traductionDisponible } from "@/lib/exercices";
-import { calculerStats, type EssaiStat, type ExerciceStat, type StatChapitre } from "@/lib/statistiques";
+import type { Locale } from "@/i18n/config";
+import { estMatiere, infosMatiere, nomMatiere, trierParMatiere } from "@/lib/matieres";
+import { calculerStats, type EssaiStat, type ExerciceStat } from "@/lib/statistiques";
 import { createClient } from "@/lib/supabase/server";
 import { toutLire } from "@/lib/toutLire";
+import type { AutoEvaluation } from "@/lib/types";
 
 const RESULTATS = ["reussi", "moitie", "rate"] as const;
 const COULEURS = { reussi: "bg-etat-reussi", moitie: "bg-etat-moitie", rate: "bg-etat-rate", reste: "bg-border" };
 
 // Tableau de bord de l'admin : où l'élève réussit, où il bloque
 export default async function PageStatistiques({ searchParams }: PageProps<"/admin/statistiques">) {
-  const { eleve: choix } = await searchParams;
+  const { eleve: choix, matiere: choixMatiere } = await searchParams;
+  const matiere = estMatiere(choixMatiere) ? choixMatiere : null;
+  const langue = (await getLocale()) as Locale;
   const t = await getTranslations("Stats");
+  const tm = await getTranslations("Matieres");
   const tf = await getTranslations("Fiche");
   const format = await getFormatter();
   const supabase = await createClient();
@@ -45,7 +52,7 @@ export default async function PageStatistiques({ searchParams }: PageProps<"/adm
       : Promise.resolve([]),
     traductionDisponible(supabase),
   ]);
-  const stats = calculerStats(exercices, essais);
+  const stats = calculerStats(trierParMatiere(exercices), essais, matiere);
   const maxType = stats.typesErreur[0]?.nombre ?? 1;
 
   return (
@@ -61,7 +68,7 @@ export default async function PageStatistiques({ searchParams }: PageProps<"/adm
             {eleves.map((e) => (
               <Link
                 key={e.id}
-                href={`/admin/statistiques?eleve=${e.id}`}
+                href={`/admin/statistiques?eleve=${e.id}${matiere ? `&matiere=${matiere}` : ""}`}
                 aria-current={e.id === eleve?.id ? "page" : undefined}
                 className={`inline-flex min-h-11 items-center rounded-xl border px-4 text-sm font-semibold ${
                   e.id === eleve?.id ? "border-accent text-accent" : "border-border hover:border-accent"
@@ -74,10 +81,17 @@ export default async function PageStatistiques({ searchParams }: PageProps<"/adm
         )}
       </div>
 
+      <ChoixMatiere
+        base="/admin/statistiques"
+        active={matiere}
+        toutes
+        params={eleve && eleve.id !== eleves?.[0]?.id ? { eleve: eleve.id } : {}}
+      />
+
       {!eleve ? (
         <p className={`${carte} text-muted`}>{t("aucunEleve")}</p>
       ) : stats.faits === 0 ? (
-        <p className={`${carte} text-muted`}>{t("aucune", { nom: eleve.nom || "—" })}</p>
+        <p className={`${carte} text-muted`}>{t(matiere ? "aucuneMatiere" : "aucune", { nom: eleve.nom || "—" })}</p>
       ) : (
         <>
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -89,13 +103,23 @@ export default async function PageStatistiques({ searchParams }: PageProps<"/adm
 
           <section className={`${carte} flex flex-col gap-5`}>
             <div>
-              <h2 className="text-lg font-semibold">{t("parChapitre")}</h2>
+              <h2 className="text-lg font-semibold">{t(matiere ? "parChapitre" : "parMatiere")}</h2>
               <p className="text-sm text-muted">{t("aideChapitre")}</p>
             </div>
             <ul className="flex flex-col gap-5">
-              {stats.chapitres.map((c) => (
-                <BarreChapitre key={c.id ?? "aucun"} chapitre={c} t={t} />
-              ))}
+              {matiere
+                ? stats.chapitres.map((c) => (
+                    <BarreResultats key={c.id ?? "aucun"} nom={c.nom ?? t("sansChapitre")} resultats={c} t={t} />
+                  ))
+                : stats.matieres.map((m) => (
+                    <BarreResultats
+                      key={m.code}
+                      nom={nomMatiere(m.code, langue)}
+                      detail={tm("coefficient", { n: infosMatiere(m.code).coefficient })}
+                      resultats={m}
+                      t={t}
+                    />
+                  ))}
             </ul>
           </section>
 
@@ -192,22 +216,27 @@ function Chiffre({ label, valeur, detail }: { label: string; valeur: number; det
   );
 }
 
-// Une barre par chapitre : réussi, à moitié, raté, puis ce qui reste. Les nombres sont écrits dessous.
-function BarreChapitre({
-  chapitre,
+// Une barre par matière ou par chapitre : réussi, à moitié, raté, puis ce qui reste. Les nombres sont écrits dessous.
+function BarreResultats({
+  nom,
+  detail,
+  resultats,
   t,
 }: {
-  chapitre: StatChapitre;
+  nom: string;
+  detail?: string;
+  resultats: { total: number } & Record<AutoEvaluation, number>;
   t: Awaited<ReturnType<typeof getTranslations<"Stats">>>;
 }) {
-  const reste = chapitre.total - chapitre.reussi - chapitre.moitie - chapitre.rate;
-  const parts = [...RESULTATS.map((r) => ({ cle: r, n: chapitre[r] })), { cle: "reste" as const, n: reste }].filter(
+  const reste = resultats.total - resultats.reussi - resultats.moitie - resultats.rate;
+  const parts = [...RESULTATS.map((r) => ({ cle: r, n: resultats[r] })), { cle: "reste" as const, n: reste }].filter(
     (p) => p.n > 0,
   );
   return (
     <li className="flex flex-col gap-2">
       <h3 className="font-medium">
-        <bdi>{chapitre.nom ?? t("sansChapitre")}</bdi>
+        <bdi>{nom}</bdi>
+        {detail && <span className="text-sm font-normal text-muted"> · {detail}</span>}
       </h3>
       <div className="flex h-3 gap-0.5" aria-hidden="true">
         {parts.map((p) => (

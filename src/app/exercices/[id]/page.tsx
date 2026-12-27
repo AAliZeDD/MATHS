@@ -15,10 +15,11 @@ import {
 import type { Locale } from "@/i18n/config";
 import { getProfilCourant } from "@/lib/auth";
 import { bilingue, titreBilingue } from "@/lib/bilingue";
+import { infosMatiere, matiereDe, nomMatiere } from "@/lib/matieres";
 import { photosDesTentatives } from "@/lib/photos";
 import { prochaineRevision, type Essai } from "@/lib/revision";
 import { createClient } from "@/lib/supabase/server";
-import type { AutoEvaluation } from "@/lib/types";
+import type { AutoEvaluation, Chapitre } from "@/lib/types";
 import { FicheExercice, type Tentative } from "./FicheExercice";
 
 export default async function PageExercice({ params }: PageProps<"/exercices/[id]">) {
@@ -30,12 +31,14 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
 
   const { data: ex } = await supabase
     .from("exercices")
-    .select("*, chapitres(nom)")
+    .select("*, chapitres(*)")
     .eq("id", id)
     .maybeSingle();
   if (!ex) notFound();
 
-  const chapitre = (ex.chapitres as unknown as { nom: string } | null)?.nom;
+  const chapitre = ex.chapitres as unknown as Chapitre | null;
+  const matiere = matiereDe(chapitre ?? ex);
+  const interfaceLangue = (await getLocale()) as Locale;
   const langue = ex.langue as Locale;
   const estBilingue = Boolean(ex.enonce_trad?.trim());
   // Une ligne indice, solution ou point clé (contenu_trad est absent tant que la migration 5 n'est pas appliquée)
@@ -45,7 +48,8 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
     id: ex.id as string,
     titre: titreBilingue(ex),
     enonce: bilingue(langue, ex.enonce, ex.enonce_trad),
-    enTete: [chapitre, `${ex.difficulte}/5`].filter(Boolean).join(" · "),
+    enTete: [nomMatiere(matiere, interfaceLangue), chapitre?.nom, `${ex.difficulte}/5`].filter(Boolean).join(" · "),
+    calcul: Boolean(infosMatiere(matiere).calcul),
   };
 
   // Indices, solution, points clés : le RLS ne les renvoie à l'élève qu'après l'envoi du brouillon
@@ -56,9 +60,8 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
       supabase.from("points_cles").select("*").eq("exercice_id", id).order("ordre"),
     ]);
 
-  const interfaceLangue = (await getLocale()) as Locale;
   const conteneur = (contenu: React.ReactNode) => (
-    <FournisseurVersion initiale={estBilingue ? interfaceLangue : langue} bilingue={estBilingue}>
+    <FournisseurVersion initiale={estBilingue ? interfaceLangue : langue} bilingue={estBilingue} matiere={matiere}>
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10 print:p-0">
         <EnTete />
         <div className="no-print flex flex-wrap items-center justify-between gap-3">
@@ -68,7 +71,7 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
           <div className="flex flex-wrap gap-3">
             <BasculeVersion />
             <BoutonImprimer />
-            <Link href="/exercices" className={boutonSecondaire}>
+            <Link href={`/exercices?matiere=${matiere}`} className={boutonSecondaire}>
               {t("retourListe")}
             </Link>
           </div>

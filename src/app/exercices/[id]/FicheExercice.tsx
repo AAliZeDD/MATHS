@@ -33,7 +33,7 @@ export type Tentative = {
 
 export type DonneesFiche = {
   eleveId: string;
-  exercice: { id: string; titre: TexteBilingue; enonce: TexteBilingue; enTete: string };
+  exercice: { id: string; titre: TexteBilingue; enonce: TexteBilingue; enTete: string; calcul: boolean };
   tentative: Tentative | null;
   photos: PhotoAffichee[];
   indices: TexteBilingue[];
@@ -348,7 +348,7 @@ function Bilan({ exercice, tentative, pointsCles }: DonneesFiche) {
         <fieldset>
           <legend className="mb-2 font-medium">{t("typeErreur")}</legend>
           <div className="flex flex-wrap gap-2">
-            {TYPES_ERREUR.map((v) => (
+            {TYPES_ERREUR.filter((v) => v !== "calcul" || exercice.calcul).map((v) => (
               <button
                 key={v}
                 type="button"

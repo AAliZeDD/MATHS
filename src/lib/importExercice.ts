@@ -1,10 +1,19 @@
 import type { Locale } from "@/i18n/config";
 import { autreLangue } from "@/lib/bilingue";
+import {
+  cleNom,
+  lireMatiere,
+  MATIERE_PAR_DEFAUT,
+  matiereDe,
+  MATIERES,
+  sansAccents,
+  type CodeMatiere,
+} from "@/lib/matieres";
 import type { TextesExercice } from "@/lib/types";
 
 /**
  * Lit un ou plusieurs exercices collés d'un bloc. Chaque partie commence par une balise en début de ligne :
- *   @exercice  @titre  @chapitre  @difficulte  @langue  @enonce  @solution  @indice  @point
+ *   @exercice  @titre  @matiere  @chapitre  @difficulte  @langue  @enonce  @solution  @indice  @point
  * La version dans l'autre langue ajoute :fr ou :ar (ex. @enonce:fr). @indice et @point se répètent.
  * Voir MODELE_IMPORT pour un exemple complet.
  */
@@ -15,6 +24,7 @@ export type ErreurImport = {
     | "baliseInconnue"
     | "baliseEnDouble"
     | "langue"
+    | "matiere"
     | "difficulte"
     | "titre"
     | "enonce"
@@ -25,6 +35,7 @@ export type ErreurImport = {
 };
 
 export type ExerciceImporte = {
+  matiere: CodeMatiere | null; // null : non précisée dans le texte
   chapitre: string;
   difficulte: number;
   langue: Locale;
@@ -41,6 +52,7 @@ const ARABE = /[\u0600-\u06FF]/;
 const SYNONYMES: Record<string, string> = {
   exercice: "exercice",
   titre: "titre",
+  matiere: "matiere",
   chapitre: "chapitre",
   difficulte: "difficulte",
   langue: "langue",
@@ -51,8 +63,6 @@ const SYNONYMES: Record<string, string> = {
   "point-cle": "point",
 };
 const TEXTES = ["titre", "enonce", "solution", "indice", "point"];
-
-const sansAccents = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export const textesVides = (): TextesExercice => ({ titre: "", enonce: "", solution: "", indices: [], points_cles: [] });
 
@@ -116,10 +126,16 @@ function lireGroupe(blocs: Bloc[], partiel: boolean, erreurs: ErreurImport[]): E
     if (/^(ar|arabe|العربية)$/.test(lue)) langue = "ar";
     else {
       langue = "fr";
-      if (!/^(fr|francais)$/.test(lue)) erreurs.push({ code: "langue", ligne: blocLangue.ligne, detail: blocLangue.texte });
+      // Tout ce qui s'écrit de gauche à droite est rangé avec le français
+      if (!/^(fr|francais|en|anglais|english|tamazight)$/.test(lue)) erreurs.push({ code: "langue", ligne: blocLangue.ligne, detail: blocLangue.texte });
     }
   } else if (sansSuffixe.length > 0) langue = sansSuffixe.some((b) => ARABE.test(b.texte)) ? "ar" : "fr";
   else langue = blocs.find((b) => b.langue)?.langue ?? "fr";
+
+  const blocMatiere = valeur("matiere");
+  const matiere = blocMatiere?.texte ? lireMatiere(blocMatiere.texte) : null;
+  if (blocMatiere?.texte && !matiere)
+    erreurs.push({ code: "matiere", ligne: blocMatiere.ligne, detail: blocMatiere.texte });
 
   const blocDifficulte = valeur("difficulte");
   let difficulte = 2;
@@ -162,6 +178,7 @@ function lireGroupe(blocs: Bloc[], partiel: boolean, erreurs: ErreurImport[]): E
   }
 
   return {
+    matiere,
     chapitre: valeur("chapitre")?.texte.replace(/\s+/g, " ") ?? "",
     difficulte,
     langue,
@@ -179,11 +196,21 @@ export function lireImport(texte: string, partiel = false): ResultatImport {
   return { exercices, erreurs: erreurs.sort((a, b) => a.ligne - b.ligne) };
 }
 
-// Comparaison des noms de chapitres : sans accents, majuscules ni espaces en trop
-export const cleChapitre = (nom: string) => sansAccents(nom).replace(/\s+/g, " ").trim();
+// Où ranger un exercice importé. Sans @matiere : celle du chapitre qui porte ce nom, sinon les maths.
+export function rangerImport<T extends { nom: string; matiere?: string | null }>(
+  ex: Pick<ExerciceImporte, "matiere" | "chapitre">,
+  chapitres: T[],
+): { matiere: CodeMatiere; chapitre: T | null } {
+  const memeNom = ex.chapitre ? chapitres.filter((c) => cleNom(c.nom) === cleNom(ex.chapitre)) : [];
+  const voulue = ex.matiere ?? MATIERE_PAR_DEFAUT;
+  const chapitre =
+    memeNom.find((c) => matiereDe(c) === voulue) ?? (!ex.matiere && memeNom.length === 1 ? memeNom[0] : null);
+  return { matiere: chapitre ? matiereDe(chapitre) : voulue, chapitre };
+}
 
 export const MODELE_IMPORT = String.raw`@exercice
 @titre دراسة إشارة ثلاثي حدود
+@matiere maths
 @chapitre الدوال كثيرة الحدود
 @difficulte 2
 @langue ar
@@ -224,8 +251,8 @@ Un trinôme est du signe de $a$ à l'extérieur de ses racines.
 `;
 
 // Consigne à donner à Claude avec un énoncé, pour obtenir un texte prêt à coller
-export const CONSIGNE_IMPORT = `Mets l'exercice de maths que je te donne au format ci-dessous, en arabe et en français, avec la solution détaillée, des indices progressifs et les points à retenir (niveau 2AS, Algérie).
-Règles : réponds avec un seul bloc de code ; garde exactement les balises @ en début de ligne ; formules en LaTeX entre $...$ (ou $$...$$ seules sur leur ligne) ; autant d'indices et de points dans les deux langues ; difficulté de 1 à 5 ; pour plusieurs exercices, recommence à @exercice.
+export const CONSIGNE_IMPORT = `Mets l'exercice que je te donne au format ci-dessous, en arabe et en français (pour un exercice de langue, garde seulement la langue étudiée), avec la solution détaillée, des indices progressifs et les points à retenir (niveau 2AS, Algérie).
+Règles : réponds avec un seul bloc de code ; garde exactement les balises @ en début de ligne ; formules en LaTeX entre $...$ (ou $$...$$ seules sur leur ligne) ; autant d'indices et de points dans les deux langues ; difficulté de 1 à 5 ; @matiere est l'un de ces codes : ${MATIERES.map((m) => m.code).join(", ")} ; écris \\$ pour le symbole dollar ; formules de chimie avec $\\ce{...}$ ; pour plusieurs exercices, recommence à @exercice.
 
 Exemple :
 

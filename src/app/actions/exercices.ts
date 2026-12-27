@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getProfilCourant } from "@/lib/auth";
-import { ecrireExercice, type ErreurExercice } from "@/lib/exercices";
-import { cleChapitre, lireImport, textesVides } from "@/lib/importExercice";
+import { ecrireExercice, matieresDisponibles, type ErreurExercice } from "@/lib/exercices";
+import { lireImport, rangerImport, textesVides } from "@/lib/importExercice";
+import { MATIERE_PAR_DEFAUT } from "@/lib/matieres";
 import { createClient } from "@/lib/supabase/server";
 import type { Chapitre, ExerciceEdition } from "@/lib/types";
 
@@ -34,22 +35,32 @@ export async function importerExercices(texte: string, publie: boolean): Promise
   if (erreurs.length > 0) return { erreur: "format", lignes: [] };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("chapitres").select("id, nom, ordre");
-  if (error) return { erreur: "base", lignes: [] };
+  const [{ data, error }, avecMatieres] = await Promise.all([
+    supabase.from("chapitres").select("*"),
+    matieresDisponibles(supabase),
+  ]);
+  if (error || avecMatieres === null) return { erreur: "base", lignes: [] };
   const chapitres = data as Chapitre[];
 
   const lignes: LigneImport[] = [];
   for (const ex of exercices) {
     const titre = ex.original.titre;
+    const range = rangerImport(ex, chapitres);
+    const { matiere } = range;
+    // Avant de créer un chapitre : sans la migration 6, seules les maths peuvent être enregistrées
+    if (!avecMatieres && matiere !== MATIERE_PAR_DEFAUT) {
+      lignes.push({ titre, erreur: "migration" });
+      continue;
+    }
     let chapitre_id: string | null = null;
     if (ex.chapitre) {
-      let chapitre = chapitres.find((c) => cleChapitre(c.nom) === cleChapitre(ex.chapitre));
+      let chapitre = range.chapitre;
       if (!chapitre) {
         const ordre = Math.max(0, ...chapitres.map((c) => c.ordre)) + 1;
         const { data: cree } = await supabase
           .from("chapitres")
-          .insert({ nom: ex.chapitre, ordre })
-          .select("id, nom, ordre")
+          .insert({ nom: ex.chapitre, ordre, ...(avecMatieres && { matiere }) })
+          .select("*")
           .single();
         if (!cree) {
           lignes.push({ titre, erreur: "base" });
@@ -63,6 +74,7 @@ export async function importerExercices(texte: string, publie: boolean): Promise
 
     const { id, erreur } = await ecrireExercice(supabase, {
       ...ex.original,
+      matiere,
       chapitre_id,
       difficulte: ex.difficulte,
       langue: ex.langue,

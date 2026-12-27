@@ -1,4 +1,5 @@
 import type { LigneExercice } from "@/lib/bilingue";
+import { matiereDe, type CodeMatiere } from "@/lib/matieres";
 import { jourDe, parExercice, prochaineRevision, type Essai } from "@/lib/revision";
 import type { AutoEvaluation, TypeErreur } from "@/lib/types";
 
@@ -8,17 +9,30 @@ export type ExerciceStat = LigneExercice & {
   publie: boolean;
   chapitre_id: string | null;
   chapitre_nom: string | null;
+  matiere?: string | null;
 };
 
-export type StatChapitre = { id: string | null; nom: string | null; total: number } & Record<AutoEvaluation, number>;
+type Resultats = { total: number } & Record<AutoEvaluation, number>;
+export type StatChapitre = { id: string | null; nom: string | null } & Resultats;
+export type StatMatiere = { code: CodeMatiere } & Resultats;
 
-// Toutes les statistiques d'UN élève. exercices : déjà triés dans l'ordre des chapitres.
-export function calculerStats(exercices: ExerciceStat[], essais: EssaiStat[], maintenant = new Date()) {
+// Toutes les statistiques d'UN élève, pour une matière ou pour toutes (matiere = null).
+// exercices : déjà triés dans l'ordre des matières et des chapitres.
+export function calculerStats(
+  tousExercices: ExerciceStat[],
+  tousEssais: EssaiStat[],
+  matiere: CodeMatiere | null = null,
+  maintenant = new Date(),
+) {
+  const exercices = matiere ? tousExercices.filter((e) => matiereDe(e) === matiere) : tousExercices;
+  const ids = new Set(exercices.map((e) => e.id));
+  const essais = tousEssais.filter((e) => ids.has(e.exercice_id));
   const essaisPar = parExercice(essais);
   const exercicePar = new Map(exercices.map((e) => [e.id, e]));
   const publies = exercices.filter((e) => e.publie);
 
   const chapitres = new Map<string | null, StatChapitre>();
+  const matieres = new Map<CodeMatiere, StatMatiere>();
   const bloquants: { exercice: ExerciceStat; echecs: number }[] = [];
   let faits = 0;
   let premierCoup = 0;
@@ -31,6 +45,13 @@ export function calculerStats(exercices: ExerciceStat[], essais: EssaiStat[], ma
       chapitres.set(exercice.chapitre_id, chapitre);
     }
     chapitre.total++;
+    const code = matiereDe(exercice);
+    let parMatiere = matieres.get(code);
+    if (!parMatiere) {
+      parMatiere = { code, total: 0, reussi: 0, moitie: 0, rate: 0 };
+      matieres.set(code, parMatiere);
+    }
+    parMatiere.total++;
 
     const liste = essaisPar.get(exercice.id) ?? [];
     if (prochaineRevision(liste, jourDe(maintenant))?.due) aReviser++;
@@ -39,7 +60,9 @@ export function calculerStats(exercices: ExerciceStat[], essais: EssaiStat[], ma
     if (termines.length === 0) continue;
     faits++;
     if (termines[0].auto_evaluation === "reussi") premierCoup++;
-    chapitre[termines[termines.length - 1].auto_evaluation!]++;
+    const resultat = termines[termines.length - 1].auto_evaluation!;
+    chapitre[resultat]++;
+    parMatiere[resultat]++;
     const echecs = termines.filter((e) => e.auto_evaluation !== "reussi").length;
     if (echecs > 0) bloquants.push({ exercice, echecs });
   }
@@ -66,6 +89,7 @@ export function calculerStats(exercices: ExerciceStat[], essais: EssaiStat[], ma
       (e) => e.auto_evaluation && new Date(e.envoyee_at ?? e.created_at).getTime() >= ilYA30Jours,
     ).length,
     chapitres: [...chapitres.values()],
+    matieres: [...matieres.values()],
     typesErreur: [...types.entries()]
       .map(([type, { nombre, parChapitre }]) => ({
         type,

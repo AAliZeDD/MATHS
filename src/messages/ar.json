@@ -73,7 +73,8 @@
     "descendre": "إلى الأسفل",
     "supprimer": "حذف",
     "aucun": "لا توجد فصول حاليًا.",
-    "noteSuppression": "حذف فصل لا يحذف تمارينه: تصبح « بدون فصل »."
+    "noteSuppression": "حذف فصل لا يحذف تمارينه: تصبح « بدون فصل ».",
+    "migration": "لإضافة فصول في هذه المادة، الصق أولًا ملف SQL رقم 6 في Supabase."
   },
   "ExercicesAdmin": {
     "titre": "التمارين",
@@ -84,7 +85,8 @@
     "publie": "منشور",
     "brouillon": "قيد التحضير",
     "aucun": "لا توجد تمارين حاليًا.",
-    "importer": "استيراد سريع"
+    "importer": "استيراد سريع",
+    "aucunMatiere": "لا توجد تمارين في هذه المادة حاليًا."
   },
   "Editeur": {
     "nouveau": "تمرين جديد",
@@ -127,7 +129,8 @@
     "traductionMultiple": "الصق تمرينًا واحدًا فقط هنا.",
     "nombreDifferent": "يجب أن يكون عدد التلميحات {indices} وعدد النقاط {points} كما في النسخة الأصلية.",
     "aucunElement": "لا شيء للترجمة: النسخة الأصلية فارغة هنا.",
-    "erreur_migration": "لحفظ ترجمة، الصق أولًا ملف SQL رقم 5 في Supabase."
+    "erreur_migration": "لحفظ ترجمة أو مادة غير الرياضيات، الصق أولًا ملف SQL رقم 6 في Supabase.",
+    "matiere": "المادة"
   },
   "Liste": {
     "titre": "التمارين",
@@ -287,7 +290,7 @@
     "nouveauChapitre": "فصل جديد، سيُنشأ",
     "sansChapitre": "بدون فصل",
     "dejaExistant": "يوجد تمرين بهذا العنوان: تأكد أنك لا تستورده مرتين.",
-    "migration": "هذا النص يحتوي على ترجمة. الصق أولًا ملف SQL رقم 5 في Supabase.",
+    "migration": "هذا النص يحتوي على ترجمة أو مادة غير الرياضيات. الصق أولًا ملف SQL رقم 6 في Supabase.",
     "resultat": "النتيجة",
     "importe": "تم الاستيراد",
     "echec": "لم يُستورد: فشل الحفظ، أعد المحاولة",
@@ -303,7 +306,8 @@
     "pb_titre": "العنوان ناقص (@titre).",
     "pb_enonce": "نص التمرين ناقص في إحدى اللغتين: {detail}",
     "pb_nombreIndices": "يجب أن يتساوى عدد التلميحات في اللغتين: {detail}",
-    "pb_nombrePoints": "يجب أن يتساوى عدد النقاط المهمة في اللغتين: {detail}"
+    "pb_nombrePoints": "يجب أن يتساوى عدد النقاط المهمة في اللغتين: {detail}",
+    "pb_matiere": "مادة غير معروفة: « {detail} ». اكتب مثلًا physique أو sciences أو anglais."
   },
   "Stats": {
     "titre": "الإحصائيات",
@@ -326,12 +330,22 @@
     "erreursFrequentes": "الأخطاء الأكثر تكرارًا",
     "aideErreurs": "نوع الخطأ الذي يختاره التلميذ بعد محاولة لم تنجح كليًا.",
     "pasDeType": "لم يُحدد أي نوع خطأ بعد.",
-    "typeMigration": "لحساب أنواع الأخطاء، الصق ملف SQL رقم 5 في Supabase.",
+    "typeMigration": "لحساب أنواع الأخطاء، الصق ملف SQL رقم 6 في Supabase.",
     "surtoutEn": "خاصة في: {chapitre}",
     "bloquants": "تمارين صعبة عليه",
     "nbEchecs": "{n, plural, one {محاولة واحدة غير ناجحة} two {محاولتان غير ناجحتين} few {# محاولات غير ناجحة} other {# محاولة غير ناجحة}}",
     "aucunBloquant": "لا يوجد تمرين لم ينجح فيه.",
     "dernieresErreurs": "ما كتبه في « خطئي »",
-    "pasErreurs": "لا شيء حاليًا."
+    "pasErreurs": "لا شيء حاليًا.",
+    "parMatiere": "النتائج حسب المادة",
+    "aucuneMatiere": "لم ينهِ {nom} أي تمرين في هذه المادة بعد."
+  },
+  "Matieres": {
+    "choisir": "المادة",
+    "toutes": "الكل",
+    "mesMatieres": "موادي",
+    "coefficient": "المعامل {n}",
+    "avancement": "{n} / {total} ناجحة",
+    "vide": "لا توجد تمارين بعد"
   }
 }
