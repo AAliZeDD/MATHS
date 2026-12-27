@@ -38,3 +38,12 @@ Puis ouvrir http://localhost:3000.
 - [x] Étape 8 : élève, fiche exercice
 - [x] Étape 9 : admin, tentatives + impression
 - [x] Étape 10 : QR code + déploiement
+- [x] V2 : accueil « À réviser / À faire », exercices bilingues, import rapide, statistiques
+
+## Révisions (répétition espacée)
+
+Calculées depuis les tentatives dans `src/lib/revision.ts` : raté = 2 jours, à moitié = 4 jours, réussi après un échec = une vérification 7 jours plus tard.
+
+## Import rapide
+
+`/admin/exercices/import` : texte à balises (`@titre`, `@enonce`, `@enonce:fr`…), format et exemple dans `src/lib/importExercice.ts`.

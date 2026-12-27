@@ -8,6 +8,7 @@ Dans Supabase > **SQL Editor** > **New query**, coller puis exécuter (bouton Ru
 2. `migrations/20261220000002_fonctions.sql` : fonctions, triggers, vue de statut
 3. `migrations/20261220000003_rls_storage.sql` : sécurité RLS et bucket privé `brouillons`
 4. `migrations/20261220000004_un_seul_admin.sql` : un seul compte admin possible
+5. `migrations/20261227000005_v2.sql` : exercices bilingues et type d'erreur (sans elle, le site marche, mais sans traduction ni type d'erreur)
 
 Chaque exécution doit afficher « Success. No rows returned ».
 

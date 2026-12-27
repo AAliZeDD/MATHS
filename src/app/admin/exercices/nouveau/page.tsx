@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { EnTete } from "@/components/EnTete";
+import { textesVides } from "@/lib/importExercice";
 import { createClient } from "@/lib/supabase/server";
 import type { Chapitre, ExerciceEdition } from "@/lib/types";
 import { EditeurExercice } from "../EditeurExercice";
@@ -19,6 +20,7 @@ export default async function PageNouvelExercice() {
     indices: [],
     points_cles: [],
     publie: false,
+    traduction: textesVides(),
   };
 
   return (

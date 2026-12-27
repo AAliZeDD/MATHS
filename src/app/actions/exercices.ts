@@ -2,72 +2,82 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isLocale } from "@/i18n/config";
 import { getProfilCourant } from "@/lib/auth";
+import { ecrireExercice, type ErreurExercice } from "@/lib/exercices";
+import { cleChapitre, lireImport, textesVides } from "@/lib/importExercice";
 import { createClient } from "@/lib/supabase/server";
-import type { ExerciceEdition } from "@/lib/types";
+import type { Chapitre, ExerciceEdition } from "@/lib/types";
 
-export type EtatEnregistrement = { erreur: "nonAutorise" | "titre" | "base" | null; id?: string; ok?: boolean };
+export type EtatEnregistrement = { erreur: "nonAutorise" | ErreurExercice | null; id?: string; ok?: boolean };
 
-const nettoyer = (liste: unknown): string[] =>
-  Array.isArray(liste) ? liste.map((x) => String(x ?? "").trim()).filter(Boolean) : [];
+function rafraichir() {
+  revalidatePath("/admin", "layout");
+  revalidatePath("/exercices", "layout");
+  revalidatePath("/");
+}
 
-// Crée ou met à jour un exercice avec sa solution, ses indices et ses points clés.
+// Crée ou met à jour un exercice depuis l'éditeur
 export async function enregistrerExercice(donnees: ExerciceEdition): Promise<EtatEnregistrement> {
   if ((await getProfilCourant())?.role !== "admin") return { erreur: "nonAutorise" };
+  const resultat = await ecrireExercice(await createClient(), donnees);
+  rafraichir();
+  return resultat.erreur ? resultat : { ...resultat, ok: true };
+}
 
-  const titre = String(donnees.titre ?? "").trim();
-  if (!titre) return { erreur: "titre" };
+export type LigneImport = { titre: string; id?: string; erreur?: ErreurExercice };
+export type EtatImport = { erreur: "nonAutorise" | "format" | "base" | null; lignes: LigneImport[] };
 
-  const ligne = {
-    titre,
-    chapitre_id: donnees.chapitre_id || null,
-    difficulte: Math.min(5, Math.max(1, Math.round(Number(donnees.difficulte) || 1))),
-    langue: isLocale(donnees.langue) ? donnees.langue : "fr",
-    enonce: String(donnees.enonce ?? ""),
-    publie: Boolean(donnees.publie),
-  };
+// Import rapide : crée tous les exercices du texte collé (et les chapitres qui manquent)
+export async function importerExercices(texte: string, publie: boolean): Promise<EtatImport> {
+  if ((await getProfilCourant())?.role !== "admin") return { erreur: "nonAutorise", lignes: [] };
+  const { exercices, erreurs } = lireImport(String(texte ?? ""));
+  if (erreurs.length > 0) return { erreur: "format", lignes: [] };
 
   const supabase = await createClient();
+  const { data, error } = await supabase.from("chapitres").select("id, nom, ordre");
+  if (error) return { erreur: "base", lignes: [] };
+  const chapitres = data as Chapitre[];
 
-  // 1. L'exercice
-  let id = donnees.id;
-  if (id) {
-    const { error } = await supabase.from("exercices").update(ligne).eq("id", id);
-    if (error) return { erreur: "base" };
-  } else {
-    const { data, error } = await supabase.from("exercices").insert(ligne).select("id").single();
-    if (error || !data) return { erreur: "base" };
-    id = data.id as string;
+  const lignes: LigneImport[] = [];
+  for (const ex of exercices) {
+    const titre = ex.original.titre;
+    let chapitre_id: string | null = null;
+    if (ex.chapitre) {
+      let chapitre = chapitres.find((c) => cleChapitre(c.nom) === cleChapitre(ex.chapitre));
+      if (!chapitre) {
+        const ordre = Math.max(0, ...chapitres.map((c) => c.ordre)) + 1;
+        const { data: cree } = await supabase
+          .from("chapitres")
+          .insert({ nom: ex.chapitre, ordre })
+          .select("id, nom, ordre")
+          .single();
+        if (!cree) {
+          lignes.push({ titre, erreur: "base" });
+          continue;
+        }
+        chapitre = cree as Chapitre;
+        chapitres.push(chapitre);
+      }
+      chapitre_id = chapitre.id;
+    }
+
+    const { id, erreur } = await ecrireExercice(supabase, {
+      ...ex.original,
+      chapitre_id,
+      difficulte: ex.difficulte,
+      langue: ex.langue,
+      publie: Boolean(publie),
+      traduction: ex.traduction ?? textesVides(),
+    });
+    if (erreur) {
+      // Pas d'exercice à moitié importé : on retire ce qui vient d'être créé
+      if (id) await supabase.from("exercices").delete().eq("id", id);
+      lignes.push({ titre, erreur });
+    } else lignes.push({ titre, id });
   }
 
-  // 2. La solution (1 ligne par exercice)
-  const { error: errSol } = await supabase
-    .from("solutions")
-    .upsert({ exercice_id: id, contenu: String(donnees.solution ?? "") });
-  if (errSol) return { erreur: "base", id };
-
-  // 3. Indices et points clés : on remplace toute la liste
-  const indices = nettoyer(donnees.indices);
-  const points = nettoyer(donnees.points_cles);
-  const [d1, d2] = await Promise.all([
-    supabase.from("indices").delete().eq("exercice_id", id),
-    supabase.from("points_cles").delete().eq("exercice_id", id),
-  ]);
-  if (d1.error || d2.error) return { erreur: "base", id };
-  const [i1, i2] = await Promise.all([
-    indices.length
-      ? supabase.from("indices").insert(indices.map((contenu, k) => ({ exercice_id: id, ordre: k + 1, contenu })))
-      : Promise.resolve({ error: null }),
-    points.length
-      ? supabase.from("points_cles").insert(points.map((contenu, k) => ({ exercice_id: id, ordre: k + 1, contenu })))
-      : Promise.resolve({ error: null }),
-  ]);
-  if (i1.error || i2.error) return { erreur: "base", id };
-
-  revalidatePath("/admin/exercices");
-  revalidatePath("/");
-  return { erreur: null, id, ok: true };
+  rafraichir();
+  return { erreur: null, lignes };
 }
 
 // Supprime un exercice (et, en cascade, sa solution, ses indices, ses points clés et ses tentatives)
@@ -77,6 +87,6 @@ export async function supprimerExercice(formData: FormData) {
   if (!id) return;
   const supabase = await createClient();
   await supabase.from("exercices").delete().eq("id", id);
-  revalidatePath("/admin/exercices");
+  rafraichir();
   redirect("/admin/exercices");
 }
