@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EnTete } from "@/components/EnTete";
 import { PhotosBrouillon } from "@/components/PhotosBrouillon";
+import { TitreExercice } from "@/components/TitreExercice";
 import { boutonSecondaire, carte } from "@/components/ui";
-import { directionOf, type Locale } from "@/i18n/config";
 import { getProfilCourant } from "@/lib/auth";
 import { photosDesTentatives } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
+import type { AutoEvaluation, TypeErreur } from "@/lib/types";
 
 // Historique des tentatives d'un exercice (masqué pendant un essai en cours)
 export default async function PageHistorique({ params }: PageProps<"/exercices/[id]/historique">) {
@@ -19,13 +20,13 @@ export default async function PageHistorique({ params }: PageProps<"/exercices/[
   if (!profil) notFound();
   const supabase = await createClient();
 
-  const { data: ex } = await supabase.from("exercices").select("id, titre, langue").eq("id", id).maybeSingle();
+  const { data: ex } = await supabase.from("exercices").select("*").eq("id", id).maybeSingle();
   if (!ex) notFound();
 
   const { data: tentatives } = await supabase
     .from("tentatives")
     .select(
-      "id, eleve_id, numero, brouillon_texte, envoyee_at, solution_vue_at, auto_evaluation, mon_erreur, created_at, commentaires(id, contenu, created_at)",
+      "*, commentaires(id, contenu, created_at)",
     )
     .eq("exercice_id", id)
     .order("numero", { ascending: false });
@@ -42,9 +43,7 @@ export default async function PageHistorique({ params }: PageProps<"/exercices/[
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">
           {t("titre")} :{" "}
-          <span lang={ex.langue} dir={directionOf(ex.langue as Locale)}>
-            {ex.titre}
-          </span>
+          <TitreExercice exercice={ex} />
         </h1>
         <Link href={`/exercices/${id}`} className={boutonSecondaire}>
           {t("retourExercice")}
@@ -64,7 +63,8 @@ export default async function PageHistorique({ params }: PageProps<"/exercices/[
                 <span className="text-sm text-muted">{date(x.created_at)}</span>
               </div>
               <p className="font-semibold text-accent">
-                {x.auto_evaluation ? tf(`eval_${x.auto_evaluation}`) : t("nonTerminee")}
+                {x.auto_evaluation ? tf(`eval_${x.auto_evaluation as AutoEvaluation}`) : t("nonTerminee")}
+                {x.type_erreur && ` · ${tf(`erreur_${x.type_erreur as TypeErreur}`)}`}
               </p>
               {x.solution_vue_at && <p className="text-sm text-muted">{t("solutionVue")}</p>}
               {x.mon_erreur && (
@@ -91,7 +91,7 @@ export default async function PageHistorique({ params }: PageProps<"/exercices/[
               {x.commentaires?.length > 0 && (
                 <div className="flex flex-col gap-2 border-t border-border pt-3">
                   <p className="text-sm font-medium">{t("commentaires")}</p>
-                  {x.commentaires.map((c) => (
+                  {x.commentaires.map((c: { id: string; contenu: string }) => (
                     <p key={c.id} dir="auto" className="rounded-xl bg-bg p-3 whitespace-pre-wrap [unicode-bidi:plaintext]">
                       {c.contenu}
                     </p>

@@ -19,6 +19,10 @@
   --accent: #4f46e5;
   --on-accent: #ffffff; /* texte posé sur l'accent */
   --danger: #b91c1c;
+  /* Graphiques des statistiques (toujours accompagnés d'un texte) */
+  --etat-reussi: #0aac23;
+  --etat-moitie: #fbb315;
+  --etat-rate: #dc3c3d;
   /* Feuille d'examen : papier blanc dans les deux thèmes */
   --papier: #ffffff;
   --encre: #111827;
@@ -36,6 +40,9 @@
   --accent: #fbbf24;
   --on-accent: #0f172a;
   --danger: #f87171;
+  --etat-reussi: #0aac23;
+  --etat-moitie: #fbb315;
+  --etat-rate: #e5575a;
   --papier: #f8fafc;
   --encre: #0f172a;
   --papier-bord: #334155;
@@ -51,6 +58,9 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
+  --color-etat-reussi: var(--etat-reussi);
+  --color-etat-moitie: var(--etat-moitie);
+  --color-etat-rate: var(--etat-rate);
 
   /* La police arabe sert de repli : les lettres arabes s'affichent toujours en Noto Sans Arabic. */
   --font-sans: var(--font-inter), var(--font-noto-arabic), ui-sans-serif, system-ui, sans-serif;

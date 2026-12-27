@@ -1,14 +1,17 @@
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ajouterCommentaire, supprimerCommentaire } from "@/app/actions/commentaires";
 import { EnTete } from "@/components/EnTete";
 import { PhotosBrouillon } from "@/components/PhotosBrouillon";
 import { RenduMath } from "@/components/RenduMath";
+import { TitreExercice } from "@/components/TitreExercice";
 import { boutonPrincipal, boutonSecondaire, carte } from "@/components/ui";
-import { directionOf, type Locale } from "@/i18n/config";
+import type { Locale } from "@/i18n/config";
+import { bilingue, enLangue, type LigneExercice } from "@/lib/bilingue";
 import { photosDesTentatives } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
+import type { TypeErreur } from "@/lib/types";
 
 // Une tentative de l'élève, vue par l'admin, avec commentaires
 export default async function PageTentative({ params }: PageProps<"/admin/tentatives/[id]">) {
@@ -21,13 +24,14 @@ export default async function PageTentative({ params }: PageProps<"/admin/tentat
   const { data: x } = await supabase
     .from("tentatives")
     .select(
-      "id, eleve_id, exercice_id, numero, brouillon_texte, created_at, envoyee_at, solution_vue_at, auto_evaluation, mon_erreur, exercices(titre, langue, enonce), profils(nom), commentaires(id, contenu, created_at)",
+      "*, exercices(*), profils(nom), commentaires(id, contenu, created_at)",
     )
     .eq("id", id)
     .maybeSingle();
   if (!x) notFound();
 
-  const ex = x.exercices as unknown as { titre: string; langue: Locale; enonce: string };
+  const ex = x.exercices as unknown as LigneExercice & { enonce: string };
+  const enonce = enLangue(bilingue(ex.langue, ex.enonce, ex.enonce_trad), (await getLocale()) as Locale);
   const eleve = (x.profils as unknown as { nom: string } | null)?.nom;
   const commentaires = ((x.commentaires ?? []) as { id: string; contenu: string; created_at: string }[]).sort((a, b) =>
     a.created_at.localeCompare(b.created_at),
@@ -41,10 +45,7 @@ export default async function PageTentative({ params }: PageProps<"/admin/tentat
       <EnTete />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">
-          <span lang={ex.langue} dir={directionOf(ex.langue)}>
-            {ex.titre}
-          </span>{" "}
-          · {t("tentative", { n: x.numero })}
+          <TitreExercice exercice={ex} /> · {t("tentative", { n: x.numero })}
         </h1>
         <div className="flex flex-wrap gap-3">
           <Link href="/admin/tentatives" className={boutonSecondaire}>
@@ -59,6 +60,7 @@ export default async function PageTentative({ params }: PageProps<"/admin/tentat
       <section className={`${carte} grid gap-3 sm:grid-cols-2`}>
         <Info label={t("eleve")} valeur={eleve ?? "—"} />
         <Info label={t("resultat")} valeur={x.auto_evaluation ? tf(`eval_${x.auto_evaluation}`) : t("pasDeBilan")} />
+        {x.type_erreur && <Info label={tf("typeErreur")} valeur={tf(`erreur_${x.type_erreur as TypeErreur}`)} />}
         <Info label={t("commencee")} valeur={date(x.created_at)} />
         <Info label={t("brouillonEnvoye")} valeur={date(x.envoyee_at)} />
         <Info label={t("solutionVueA")} valeur={x.solution_vue_at ? date(x.solution_vue_at) : t("nonVue")} />
@@ -90,7 +92,7 @@ export default async function PageTentative({ params }: PageProps<"/admin/tentat
       <details className={carte}>
         <summary className="min-h-11 cursor-pointer content-center font-semibold">{tf("revoirEnonce")}</summary>
         <div className="mt-4">
-          <RenduMath contenu={ex.enonce} langue={ex.langue} />
+          <RenduMath contenu={enonce.texte} langue={enonce.langue} />
         </div>
       </details>
 

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { TYPES_ERREUR, type TypeErreur } from "@/lib/types";
 
 // Toutes ces actions passent par le client Supabase de l'élève connecté :
 // le RLS et les triggers SQL (migration 2) font respecter les règles
@@ -12,6 +13,7 @@ export type Resultat = { ok: boolean; erreur?: string };
 function chemin(exerciceId: string) {
   revalidatePath(`/exercices/${exerciceId}`);
   revalidatePath(`/exercices/${exerciceId}/historique`);
+  revalidatePath("/exercices");
   revalidatePath("/");
 }
 
@@ -61,18 +63,25 @@ export async function marquerSolutionVue(exerciceId: string, tentativeId: string
   return error ? { ok: false, erreur: error.message } : { ok: true };
 }
 
-// Bilan : auto-évaluation + « Mon erreur »
+// Bilan : auto-évaluation, « Mon erreur » et type d'erreur (null si réussi ou non choisi)
 export async function enregistrerBilan(
   exerciceId: string,
   tentativeId: string,
   autoEvaluation: "reussi" | "moitie" | "rate",
   monErreur: string,
+  typeErreur: TypeErreur | null,
 ): Promise<Resultat> {
   if (!["reussi", "moitie", "rate"].includes(autoEvaluation)) return { ok: false, erreur: "valeur" };
+  if (typeErreur && !TYPES_ERREUR.includes(typeErreur)) return { ok: false, erreur: "valeur" };
   const supabase = await createClient();
   const { error } = await supabase
     .from("tentatives")
-    .update({ auto_evaluation: autoEvaluation, mon_erreur: monErreur.trim() || null })
+    .update({
+      auto_evaluation: autoEvaluation,
+      mon_erreur: monErreur.trim() || null,
+      // Envoyé seulement s'il est choisi : la colonne n'existe qu'après la migration 5
+      ...(typeErreur ? { type_erreur: typeErreur } : {}),
+    })
     .eq("id", tentativeId);
   chemin(exerciceId);
   return error ? { ok: false, erreur: error.message } : { ok: true };

@@ -5,6 +5,17 @@ import { getProfilCourant } from "@/lib/auth";
 import { LanguageToggle } from "./LanguageToggle";
 import { ThemeToggle } from "./ThemeToggle";
 
+const LIENS_ADMIN = [
+  ["/admin/statistiques", "statistiques"],
+  ["/admin/exercices", "exercices"],
+  ["/admin/tentatives", "tentatives"],
+  ["/admin/comptes", "comptes"],
+] as const;
+const LIENS_ELEVE = [
+  ["/", "accueil"],
+  ["/exercices", "exercices"],
+] as const;
+
 // En-tête commun : nom du site, compte connecté, langue, thème, déconnexion
 export async function EnTete() {
   const t = await getTranslations("EnTete");
@@ -21,15 +32,9 @@ export async function EnTete() {
             {profil.nom || t("sansNom")} · {t(profil.role)}
           </span>
         )}
-        {profil?.role === "admin" && (
+        {profil && (
           <nav className="flex flex-wrap gap-2">
-            {(
-              [
-                ["/admin/exercices", "exercices"],
-                ["/admin/tentatives", "tentatives"],
-                ["/admin/comptes", "comptes"],
-              ] as const
-            ).map(([href, cle]) => (
+            {(profil.role === "admin" ? LIENS_ADMIN : LIENS_ELEVE).map(([href, cle]) => (
               <Link
                 key={href}
                 href={href}

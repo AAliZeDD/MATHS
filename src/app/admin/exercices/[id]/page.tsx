@@ -11,19 +11,32 @@ export default async function PageModifierExercice({ params }: PageProps<"/admin
   const supabase = await createClient();
 
   const [{ data: ex }, { data: sol }, { data: indices }, { data: points }, { data: chapitres }] = await Promise.all([
-    supabase.from("exercices").select("id, titre, chapitre_id, difficulte, langue, enonce, publie").eq("id", id).maybeSingle(),
-    supabase.from("solutions").select("contenu").eq("exercice_id", id).maybeSingle(),
-    supabase.from("indices").select("contenu").eq("exercice_id", id).order("ordre"),
-    supabase.from("points_cles").select("contenu").eq("exercice_id", id).order("ordre"),
+    supabase.from("exercices").select("*").eq("id", id).maybeSingle(),
+    supabase.from("solutions").select("*").eq("exercice_id", id).maybeSingle(),
+    supabase.from("indices").select("*").eq("exercice_id", id).order("ordre"),
+    supabase.from("points_cles").select("*").eq("exercice_id", id).order("ordre"),
     supabase.from("chapitres").select("id, nom, ordre").order("ordre").order("nom"),
   ]);
   if (!ex) notFound();
 
   const initial: ExerciceEdition = {
-    ...ex,
+    id: ex.id,
+    titre: ex.titre,
+    chapitre_id: ex.chapitre_id,
+    difficulte: ex.difficulte,
+    langue: ex.langue,
+    enonce: ex.enonce,
+    publie: ex.publie,
     solution: sol?.contenu ?? "",
     indices: (indices ?? []).map((i) => i.contenu),
     points_cles: (points ?? []).map((p) => p.contenu),
+    traduction: {
+      titre: ex.titre_trad ?? "",
+      enonce: ex.enonce_trad ?? "",
+      solution: sol?.contenu_trad ?? "",
+      indices: (indices ?? []).map((i) => i.contenu_trad ?? ""),
+      points_cles: (points ?? []).map((p) => p.contenu_trad ?? ""),
+    },
   };
 
   return (

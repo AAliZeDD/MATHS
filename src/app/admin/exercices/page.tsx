@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { EnTete } from "@/components/EnTete";
+import { TitreExercice } from "@/components/TitreExercice";
 import { boutonPrincipal, boutonSecondaire, carte } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,7 +11,7 @@ export default async function PageExercicesAdmin() {
   const supabase = await createClient();
   const { data: exercices } = await supabase
     .from("exercices_avec_statut")
-    .select("id, titre, chapitre_nom, chapitre_ordre, difficulte, langue, publie, statut, created_at")
+    .select("*")
     .order("chapitre_ordre", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: false });
 
@@ -22,6 +23,9 @@ export default async function PageExercicesAdmin() {
         <div className="flex flex-wrap gap-3">
           <Link href="/admin/chapitres" className={boutonSecondaire}>
             {t("chapitres")}
+          </Link>
+          <Link href="/admin/exercices/import" className={boutonSecondaire}>
+            {t("importer")}
           </Link>
           <Link href="/admin/exercices/nouveau" className={boutonPrincipal}>
             {t("ajouter")}
@@ -39,12 +43,10 @@ export default async function PageExercicesAdmin() {
                   className="flex min-h-14 flex-wrap items-center justify-between gap-2 py-3 hover:text-accent"
                 >
                   <span className="flex flex-col">
-                    <span className="font-semibold" lang={e.langue} dir={e.langue === "ar" ? "rtl" : "ltr"}>
-                      {e.titre}
-                    </span>
+                    <TitreExercice exercice={e} className="font-semibold" />
                     <span className="text-sm text-muted">
                       {e.chapitre_nom ?? t("sansChapitre")} · {t("difficulte", { n: e.difficulte })} ·{" "}
-                      {e.langue.toUpperCase()}
+                      {e.bilingue ? "FR + AR" : e.langue.toUpperCase()}
                     </span>
                   </span>
                   <span

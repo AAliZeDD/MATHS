@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EnTete } from "@/components/EnTete";
 import { PhotosBrouillon } from "@/components/PhotosBrouillon";
+import { TitreExercice } from "@/components/TitreExercice";
 import { boutonSecondaire, carte } from "@/components/ui";
-import { directionOf, type Locale } from "@/i18n/config";
+import type { LigneExercice } from "@/lib/bilingue";
 import { getProfilCourant } from "@/lib/auth";
 import { photosDesTentatives } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
@@ -20,13 +21,13 @@ export default async function PagePhoto({ params }: PageProps<"/photo/[tentative
   // Le RLS ne renvoie que les tentatives de l'élève connecté
   const { data: x } = await supabase
     .from("tentatives")
-    .select("id, eleve_id, exercice_id, numero, envoyee_at, exercices(titre, langue)")
+    .select("id, eleve_id, exercice_id, numero, envoyee_at, exercices(*)")
     .eq("id", tentativeId)
     .eq("eleve_id", profil.id)
     .maybeSingle();
   if (!x) notFound();
 
-  const ex = x.exercices as unknown as { titre: string; langue: Locale };
+  const ex = x.exercices as unknown as LigneExercice;
   const photos = (await photosDesTentatives([x.id])).get(x.id) ?? [];
 
   return (
@@ -35,10 +36,7 @@ export default async function PagePhoto({ params }: PageProps<"/photo/[tentative
       <section className={`${carte} flex flex-col gap-4`}>
         <h1 className="text-xl font-semibold">{t("titrePage")}</h1>
         <p className="text-muted">
-          <span lang={ex.langue} dir={directionOf(ex.langue)}>
-            {ex.titre}
-          </span>{" "}
-          · {t("tentative", { n: x.numero })}
+          <TitreExercice exercice={ex} /> · {t("tentative", { n: x.numero })}
         </p>
         {x.envoyee_at ? (
           <p className="text-danger">{t("dejaEnvoye")}</p>

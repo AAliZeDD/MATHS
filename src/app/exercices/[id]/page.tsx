@@ -1,15 +1,24 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BoutonImprimer } from "@/components/BoutonImprimer";
 import { EnTete } from "@/components/EnTete";
 import { FeuilleA4 } from "@/components/FeuilleA4";
-import { RenduMath } from "@/components/RenduMath";
 import { boutonSecondaire } from "@/components/ui";
-import { directionOf, type Locale } from "@/i18n/config";
+import {
+  BasculeVersion,
+  EnTeteFeuille,
+  FournisseurVersion,
+  RenduVersion,
+  TexteVersion,
+} from "@/components/VersionExercice";
+import type { Locale } from "@/i18n/config";
 import { getProfilCourant } from "@/lib/auth";
+import { bilingue, titreBilingue } from "@/lib/bilingue";
 import { photosDesTentatives } from "@/lib/photos";
+import { prochaineRevision, type Essai } from "@/lib/revision";
 import { createClient } from "@/lib/supabase/server";
+import type { AutoEvaluation } from "@/lib/types";
 import { FicheExercice, type Tentative } from "./FicheExercice";
 
 export default async function PageExercice({ params }: PageProps<"/exercices/[id]">) {
@@ -21,44 +30,52 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
 
   const { data: ex } = await supabase
     .from("exercices")
-    .select("id, titre, langue, difficulte, enonce, chapitres(nom)")
+    .select("*, chapitres(nom)")
     .eq("id", id)
     .maybeSingle();
   if (!ex) notFound();
 
   const chapitre = (ex.chapitres as unknown as { nom: string } | null)?.nom;
+  const langue = ex.langue as Locale;
+  const estBilingue = Boolean(ex.enonce_trad?.trim());
+  // Une ligne indice, solution ou point clé (contenu_trad est absent tant que la migration 5 n'est pas appliquée)
+  const contenuBilingue = (l: { contenu: string; contenu_trad?: string | null }) =>
+    bilingue(langue, l.contenu, l.contenu_trad);
   const exercice = {
     id: ex.id as string,
-    titre: ex.titre as string,
-    langue: ex.langue as Locale,
-    enonce: ex.enonce as string,
+    titre: titreBilingue(ex),
+    enonce: bilingue(langue, ex.enonce, ex.enonce_trad),
     enTete: [chapitre, `${ex.difficulte}/5`].filter(Boolean).join(" · "),
   };
 
   // Indices, solution, points clés : le RLS ne les renvoie à l'élève qu'après l'envoi du brouillon
   const chargerCorrection = () =>
     Promise.all([
-      supabase.from("indices").select("contenu").eq("exercice_id", id).order("ordre"),
-      supabase.from("solutions").select("contenu").eq("exercice_id", id).maybeSingle(),
-      supabase.from("points_cles").select("contenu").eq("exercice_id", id).order("ordre"),
+      supabase.from("indices").select("*").eq("exercice_id", id).order("ordre"),
+      supabase.from("solutions").select("*").eq("exercice_id", id).maybeSingle(),
+      supabase.from("points_cles").select("*").eq("exercice_id", id).order("ordre"),
     ]);
 
+  const interfaceLangue = (await getLocale()) as Locale;
   const conteneur = (contenu: React.ReactNode) => (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10 print:p-0">
-      <EnTete />
-      <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold" lang={exercice.langue} dir={directionOf(exercice.langue)}>
-          {exercice.titre}
-        </h1>
-        <div className="flex flex-wrap gap-3">
-          <BoutonImprimer />
-          <Link href="/" className={boutonSecondaire}>
-            {t("retourListe")}
-          </Link>
+    <FournisseurVersion initiale={estBilingue ? interfaceLangue : langue} bilingue={estBilingue}>
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10 print:p-0">
+        <EnTete />
+        <div className="no-print flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold">
+            <TexteVersion texte={exercice.titre} />
+          </h1>
+          <div className="flex flex-wrap gap-3">
+            <BasculeVersion />
+            <BoutonImprimer />
+            <Link href="/exercices" className={boutonSecondaire}>
+              {t("retourListe")}
+            </Link>
+          </div>
         </div>
+        {contenu}
       </div>
-      {contenu}
-    </div>
+    </FournisseurVersion>
   );
 
   // Vue admin : tout le contenu, sans tentative
@@ -80,21 +97,21 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
           {(essais ?? []).map((e) => (
             <Link key={e.id} href={`/admin/tentatives/${e.id}`} className={boutonSecondaire}>
               {t("tentativeN", { n: e.numero })} ·{" "}
-              {e.auto_evaluation ? t(`eval_${e.auto_evaluation}`) : e.envoyee_at ? t("envoyee") : t("enCours")}
+              {e.auto_evaluation ? t(`eval_${e.auto_evaluation as AutoEvaluation}`) : e.envoyee_at ? t("envoyee") : t("enCours")}
             </Link>
           ))}
         </div>
-        <FeuilleA4>
-          <RenduMath contenu={exercice.enonce} langue={exercice.langue} />
+        <FeuilleA4 enTete={<EnTeteFeuille titre={exercice.titre} infos={exercice.enTete} />}>
+          <RenduVersion texte={exercice.enonce} />
         </FeuilleA4>
         <FeuilleA4>
           <h2 className="mb-4 font-bold">{t("solution")}</h2>
-          <RenduMath contenu={sol?.contenu ?? ""} langue={exercice.langue} />
+          {sol && <RenduVersion texte={contenuBilingue(sol)} />}
           {(indices?.length ?? 0) > 0 && (
             <>
               <h2 className="mb-2 mt-8 font-bold">{t("indices")}</h2>
               {indices!.map((i, k) => (
-                <RenduMath key={k} contenu={`**${k + 1}.** ${i.contenu}`} langue={exercice.langue} />
+                <RenduVersion key={k} numero={k + 1} texte={contenuBilingue(i)} />
               ))}
             </>
           )}
@@ -102,7 +119,7 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
             <>
               <h2 className="mb-2 mt-8 font-bold">{t("pointsCles")}</h2>
               {points!.map((p, k) => (
-                <RenduMath key={k} contenu={`**${k + 1}.** ${p.contenu}`} langue={exercice.langue} />
+                <RenduVersion key={k} numero={k + 1} texte={contenuBilingue(p)} />
               ))}
             </>
           )}
@@ -114,7 +131,7 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
   // Vue élève : sa dernière tentative
   const { data: tentatives } = await supabase
     .from("tentatives")
-    .select("id, numero, brouillon_texte, envoyee_at, solution_vue_at, auto_evaluation, mon_erreur")
+    .select("*")
     .eq("exercice_id", id)
     .eq("eleve_id", profil.id)
     .order("numero", { ascending: false });
@@ -126,15 +143,18 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
     derniere?.envoyee_at ? chargerCorrection() : Promise.resolve(null),
   ]);
 
+  const solution = correction?.[1].data;
+
   return conteneur(
     <FicheExercice
       eleveId={profil.id}
       exercice={exercice}
       tentative={derniere}
       photos={derniere ? (photos.get(derniere.id) ?? []) : []}
-      indices={correction?.[0].data?.map((i) => i.contenu as string) ?? []}
-      solution={(correction?.[1].data?.contenu as string | undefined) ?? null}
-      pointsCles={correction?.[2].data?.map((p) => p.contenu as string) ?? []}
+      indices={correction?.[0].data?.map(contenuBilingue) ?? []}
+      solution={solution && (solution.contenu.trim() || solution.contenu_trad?.trim()) ? contenuBilingue(solution) : null}
+      pointsCles={correction?.[2].data?.map(contenuBilingue) ?? []}
+      revision={prochaineRevision((tentatives ?? []) as Essai[])}
       nbTentativesTerminees={nbTerminees}
     />,
   );

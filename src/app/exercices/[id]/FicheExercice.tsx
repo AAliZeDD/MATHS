@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -14,9 +14,11 @@ import {
 import { FeuilleA4 } from "@/components/FeuilleA4";
 import { PhotosBrouillon, type PhotoAffichee } from "@/components/PhotosBrouillon";
 import { QrPhoto } from "@/components/QrPhoto";
-import { RenduMath } from "@/components/RenduMath";
 import { boutonPrincipal, boutonSecondaire, carte, Message } from "@/components/ui";
-import { directionOf, type Locale } from "@/i18n/config";
+import { EnTeteFeuille, RenduVersion } from "@/components/VersionExercice";
+import type { TexteBilingue } from "@/lib/bilingue";
+import type { Revision } from "@/lib/revision";
+import { TYPES_ERREUR, type AutoEvaluation, type TypeErreur } from "@/lib/types";
 
 export type Tentative = {
   id: string;
@@ -24,18 +26,20 @@ export type Tentative = {
   brouillon_texte: string;
   envoyee_at: string | null;
   solution_vue_at: string | null;
-  auto_evaluation: "reussi" | "moitie" | "rate" | null;
+  auto_evaluation: AutoEvaluation | null;
   mon_erreur: string | null;
+  type_erreur?: TypeErreur | null; // absent tant que la migration 5 n'est pas appliquée
 };
 
 export type DonneesFiche = {
   eleveId: string;
-  exercice: { id: string; titre: string; langue: Locale; enonce: string; enTete: string };
+  exercice: { id: string; titre: TexteBilingue; enonce: TexteBilingue; enTete: string };
   tentative: Tentative | null;
   photos: PhotoAffichee[];
-  indices: string[];
-  solution: string | null;
-  pointsCles: string[];
+  indices: TexteBilingue[];
+  solution: TexteBilingue | null;
+  pointsCles: TexteBilingue[];
+  revision: Revision | null;
   nbTentativesTerminees: number;
 };
 
@@ -84,15 +88,8 @@ export function FicheExercice(props: DonneesFiche) {
 
 function Enonce({ exercice }: Pick<DonneesFiche, "exercice">) {
   return (
-    <FeuilleA4
-      enTete={
-        <div lang={exercice.langue} dir={directionOf(exercice.langue)} className="flex justify-between gap-4 text-sm">
-          <span>{exercice.enTete}</span>
-          <span className="font-semibold">{exercice.titre}</span>
-        </div>
-      }
-    >
-      <RenduMath contenu={exercice.enonce} langue={exercice.langue} />
+    <FeuilleA4 enTete={<EnTeteFeuille titre={exercice.titre} infos={exercice.enTete} />}>
+      <RenduVersion texte={exercice.enonce} />
     </FeuilleA4>
   );
 }
@@ -228,7 +225,7 @@ function PhaseCorrection(props: DonneesFiche) {
       <details className={carte}>
         <summary className="min-h-11 cursor-pointer content-center font-semibold">{t("revoirEnonce")}</summary>
         <div className="mt-4">
-          <RenduMath contenu={exercice.enonce} langue={exercice.langue} />
+          <RenduVersion texte={exercice.enonce} />
         </div>
       </details>
 
@@ -240,7 +237,7 @@ function PhaseCorrection(props: DonneesFiche) {
           {indices.slice(0, nbIndices).map((indice, i) => (
             <div key={i} className="rounded-xl border border-border p-4">
               <p className="mb-2 text-sm font-semibold text-accent">{t("indiceN", { n: i + 1 })}</p>
-              <RenduMath contenu={indice} langue={exercice.langue} />
+              <RenduVersion texte={indice} />
             </div>
           ))}
           {nbIndices < indices.length && (
@@ -256,7 +253,7 @@ function PhaseCorrection(props: DonneesFiche) {
         {solutionVisible ? (
           solution ? (
             <FeuilleA4>
-              <RenduMath contenu={solution} langue={exercice.langue} />
+              <RenduVersion texte={solution} />
             </FeuilleA4>
           ) : (
             <p className="text-muted">{t("pasDeSolution")}</p>
@@ -290,7 +287,7 @@ function BrouillonEnvoye({ tentative, photos, eleveId }: DonneesFiche) {
   );
 }
 
-function PointsCles({ pointsCles, exercice }: Pick<DonneesFiche, "pointsCles" | "exercice">) {
+function PointsCles({ pointsCles }: Pick<DonneesFiche, "pointsCles">) {
   const t = useTranslations("Fiche");
   if (pointsCles.length === 0) return null;
   return (
@@ -299,7 +296,7 @@ function PointsCles({ pointsCles, exercice }: Pick<DonneesFiche, "pointsCles" | 
       <ol className="flex flex-col gap-3">
         {pointsCles.map((p, i) => (
           <li key={i}>
-            <RenduMath contenu={`**${i + 1}.** ${p}`} langue={exercice.langue} />
+            <RenduVersion texte={p} numero={i + 1} />
           </li>
         ))}
       </ol>
@@ -313,13 +310,15 @@ function Bilan({ exercice, tentative, pointsCles }: DonneesFiche) {
   const router = useRouter();
   const [choix, setChoix] = useState<Tentative["auto_evaluation"]>(null);
   const [erreurTexte, setErreurTexte] = useState("");
+  const [typeErreur, setTypeErreur] = useState<TypeErreur | null>(null);
+  const demanderType = tentative!.type_erreur !== undefined && (choix === "moitie" || choix === "rate");
   const [message, setMessage] = useState<string | null>(null);
   const [enCours, start] = useTransition();
 
   return (
     <section className={`${carte} flex flex-col gap-5`}>
       <h2 className="text-lg font-semibold">{t("etape4")}</h2>
-      <PointsCles pointsCles={pointsCles} exercice={exercice} />
+      <PointsCles pointsCles={pointsCles} />
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 font-medium">{t("autoEvaluation")}</legend>
@@ -345,6 +344,27 @@ function Bilan({ exercice, tentative, pointsCles }: DonneesFiche) {
         </div>
       </fieldset>
 
+      {demanderType && (
+        <fieldset>
+          <legend className="mb-2 font-medium">{t("typeErreur")}</legend>
+          <div className="flex flex-wrap gap-2">
+            {TYPES_ERREUR.map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={typeErreur === v}
+                onClick={() => setTypeErreur((actuel) => (actuel === v ? null : v))}
+                className={`min-h-11 rounded-xl border-2 px-4 text-sm font-semibold ${
+                  typeErreur === v ? "border-accent bg-accent text-on-accent" : "border-border hover:border-accent"
+                }`}
+              >
+                {t(`erreur_${v}`)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
       <label className="flex flex-col gap-1.5">
         <span className="font-medium">{t("monErreur")}</span>
         <textarea
@@ -367,7 +387,13 @@ function Bilan({ exercice, tentative, pointsCles }: DonneesFiche) {
             return;
           }
           start(async () => {
-            const r = await enregistrerBilan(exercice.id, tentative!.id, choix, erreurTexte);
+            const r = await enregistrerBilan(
+              exercice.id,
+              tentative!.id,
+              choix,
+              erreurTexte,
+              demanderType ? typeErreur : null,
+            );
             if (!r.ok) setMessage(t("erreur"));
             router.refresh();
           });
@@ -382,8 +408,9 @@ function Bilan({ exercice, tentative, pointsCles }: DonneesFiche) {
 
 // Exercice terminé : résumé, points clés, refaire
 function PhaseTerminee(props: DonneesFiche) {
-  const { exercice, tentative, solution } = props;
+  const { exercice, tentative, solution, revision } = props;
   const t = useTranslations("Fiche");
+  const format = useFormatter();
   const router = useRouter();
   const [enCours, start] = useTransition();
 
@@ -391,7 +418,23 @@ function PhaseTerminee(props: DonneesFiche) {
     <div className="flex flex-col gap-6">
       <section className={`${carte} flex flex-col gap-4`}>
         <h2 className="text-lg font-semibold">{t("resultat", { n: tentative!.numero })}</h2>
-        <p className="text-lg font-semibold text-accent">{t(`eval_${tentative!.auto_evaluation!}`)}</p>
+        <p className="text-lg font-semibold text-accent">
+          {t(`eval_${tentative!.auto_evaluation!}`)}
+          {tentative!.type_erreur && ` · ${t(`erreur_${tentative!.type_erreur}`)}`}
+        </p>
+        {revision && (
+          <p className="rounded-xl border border-accent p-3 font-medium">
+            {revision.due
+              ? t("aRefaireMaintenant")
+              : t("reviendra", {
+                  date: format.dateTime(new Date(`${revision.le}T12:00:00Z`), {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                  }),
+                })}
+          </p>
+        )}
         {tentative!.mon_erreur && (
           <div>
             <p className="text-sm font-medium text-muted">{t("monErreur")}</p>
@@ -400,7 +443,7 @@ function PhaseTerminee(props: DonneesFiche) {
             </p>
           </div>
         )}
-        <PointsCles pointsCles={props.pointsCles} exercice={exercice} />
+        {!revision?.due && <PointsCles pointsCles={props.pointsCles} />}
         <div className="no-print flex flex-wrap gap-3">
           <button
             type="button"
@@ -422,11 +465,22 @@ function PhaseTerminee(props: DonneesFiche) {
       </section>
 
       <Enonce exercice={exercice} />
-      {solution && (
-        <FeuilleA4>
-          <h2 className="mb-4 font-bold">{t("solution")}</h2>
-          <RenduMath contenu={solution} langue={exercice.langue} />
-        </FeuilleA4>
+      {revision?.due ? (
+        // C'est le moment de le refaire : la correction reste repliée pour essayer d'abord
+        <details className={`${carte} no-print`}>
+          <summary className="min-h-11 cursor-pointer content-center font-semibold">{t("revoirCorrection")}</summary>
+          <div className="mt-4 flex flex-col gap-4">
+            <PointsCles pointsCles={props.pointsCles} />
+            {solution && <RenduVersion texte={solution} />}
+          </div>
+        </details>
+      ) : (
+        solution && (
+          <FeuilleA4>
+            <h2 className="mb-4 font-bold">{t("solution")}</h2>
+            <RenduVersion texte={solution} />
+          </FeuilleA4>
+        )
       )}
     </div>
   );
