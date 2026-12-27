@@ -351,6 +351,12 @@
     "aucunChapitre": "لا توجد فصول بعد.",
     "sansChapitre": "بدون فصل",
     "tousLesExercices": "كل التمارين",
-    "gererChapitres": "إدارة الفصول"
+    "gererChapitres": "إدارة الفصول",
+    "liste": "القائمة",
+    "ouvrirListe": "فتح قائمة المواد",
+    "fermer": "إغلاق",
+    "chargement": "جارٍ التحميل…",
+    "erreurListe": "تعذّر تحميل القائمة. أغلقها ثم افتحها من جديد.",
+    "coef": "المعامل {n}"
   }
 }

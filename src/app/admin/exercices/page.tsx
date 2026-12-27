@@ -1,23 +1,18 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { BlocsMatieres } from "@/components/BlocsMatieres";
-import { ChoixMatiere } from "@/components/ChoixMatiere";
 import { EnTete } from "@/components/EnTete";
 import { TitreExercice } from "@/components/TitreExercice";
 import { boutonPrincipal, boutonSecondaire, carte } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { LigneExercice } from "@/lib/bilingue";
-import { estMatiere, matiereDe, nomLangue, nomMatiere, resumerMatieres, trierParMatiere } from "@/lib/matieres";
+import { estMatiere, matiereDe, nomLangue, nomMatiere, trierParMatiere } from "@/lib/matieres";
 import { createClient } from "@/lib/supabase/server";
 import { toutLire } from "@/lib/toutLire";
-import type { Chapitre } from "@/lib/types";
 
 type LigneAdmin = LigneExercice & {
   id: string;
   matiere?: string | null;
-  chapitre_id: string | null;
   chapitre_nom: string | null;
-  statut: string;
   difficulte: number;
   publie: boolean;
   bilingue?: boolean;
@@ -31,18 +26,15 @@ export default async function PageExercicesAdmin({ searchParams }: PageProps<"/a
   const langue = (await getLocale()) as Locale;
   const t = await getTranslations("ExercicesAdmin");
   const supabase = await createClient();
-  const [tous, { data: chapitres }] = await Promise.all([
-    toutLire<LigneAdmin>((de, a) =>
-      supabase
-        .from("exercices_avec_statut")
-        .select("*")
-        .order("chapitre_ordre", { ascending: true, nullsFirst: false })
-        .order("created_at", { ascending: false })
-        .order("id")
-        .range(de, a),
-    ),
-    supabase.from("chapitres").select("*").order("ordre").order("nom"),
-  ]);
+  const tous = await toutLire<LigneAdmin>((de, a) =>
+    supabase
+      .from("exercices_avec_statut")
+      .select("*")
+      .order("chapitre_ordre", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(de, a),
+  );
   const exercices = trierParMatiere(tous).filter((e) => !matiere || matiereDe(e) === matiere);
 
   return (
@@ -62,12 +54,6 @@ export default async function PageExercicesAdmin({ searchParams }: PageProps<"/a
           </Link>
         </div>
       </div>
-
-      {matiere ? (
-        <ChoixMatiere base="/admin/exercices" active={matiere} toutes />
-      ) : (
-        <BlocsMatieres matieres={resumerMatieres(tous, (chapitres ?? []) as Chapitre[])} admin />
-      )}
 
       <section className={carte}>
         {exercices.length > 0 ? (

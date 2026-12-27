@@ -1,7 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { BadgeStatut, type Statut } from "@/components/BadgeStatut";
-import { ChoixMatiere } from "@/components/ChoixMatiere";
 import { EnTete } from "@/components/EnTete";
 import { Filtres } from "@/components/Filtres";
 import { TitreExercice } from "@/components/TitreExercice";
@@ -75,7 +74,6 @@ export default async function PageExercices({ searchParams }: PageProps<"/exerci
         )}
       </div>
 
-      <ChoixMatiere base="/exercices" active={matiere} toutes />
       <Filtres chapitres={chapitresProposes} matiere={matiere} valeurs={valeurs} />
 
       {lignes.length > 0 ? (

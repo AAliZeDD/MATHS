@@ -27,8 +27,11 @@ const ICONES: Record<Exclude<CodeMatiere, "arabe" | "tamazight">, LucideIcon> = 
   art: Palette,
 };
 
-// Rend la couleur de la matière disponible sous le nom --m (couleurs définies dans globals.css)
-export const styleMatiere = (code: CodeMatiere) => ({ "--m": `var(--matiere-${code})` }) as CSSProperties;
+// Couleur d'une matière (définie dans globals.css). Sur un même élément : styleMatiere donne sa couleur propre,
+// couleurMatiere choisit la couleur affichée (--m) : la sienne, ou le gris tant qu'on ne la survole pas.
+export const styleMatiere = (code: CodeMatiere) => ({ "--m-propre": `var(--matiere-${code})` }) as CSSProperties;
+export const couleurMatiere = (grise: boolean) =>
+  grise ? "[--m:var(--matiere-grise)] hover:[--m:var(--m-propre)]" : "[--m:var(--m-propre)]";
 
 // Symbole de la matière. Arabe : la lettre dad ; tamazight : la lettre yaz ; les autres : un dessin.
 export function IconeMatiere({ code, className }: { code: CodeMatiere; className?: string }) {
