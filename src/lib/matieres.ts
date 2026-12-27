@@ -1,0 +1,111 @@
+import type { Locale } from "@/i18n/config";
+
+/**
+ * Matières de 2AS sciences expérimentales, de la plus importante (coefficient) à la moins importante.
+ * La base garde seulement le code (chapitres.matiere, exercices.matiere) : pour changer un nom ou un
+ * coefficient, ou ajouter une matière, il suffit de modifier cette liste.
+ *   alias  : autres noms acceptés par l'import rapide
+ *   calcul : proposer « erreur de calcul » dans le bilan
+ *   langue : nom de la langue des textes écrits de gauche à droite, si ce n'est pas le français
+ */
+export const MATIERES = [
+  {
+    code: "sciences",
+    coefficient: 6,
+    fr: "Sciences naturelles",
+    ar: "علوم الطبيعة والحياة",
+    alias: ["svt", "sciences de la nature et de la vie", "العلوم الطبيعية"],
+    calcul: true,
+  },
+  {
+    code: "maths",
+    coefficient: 5,
+    fr: "Maths",
+    ar: "الرياضيات",
+    alias: ["mathematiques", "math", "رياضيات"],
+    calcul: true,
+  },
+  {
+    code: "physique",
+    coefficient: 5,
+    fr: "Physique",
+    ar: "العلوم الفيزيائية",
+    alias: ["physique-chimie", "sciences physiques", "chimie", "الفيزياء"],
+    calcul: true,
+  },
+  { code: "arabe", coefficient: 2, fr: "Arabe", ar: "اللغة العربية", alias: ["العربية"] },
+  { code: "francais", coefficient: 2, fr: "Français", ar: "اللغة الفرنسية", alias: ["الفرنسية"] },
+  {
+    code: "anglais",
+    coefficient: 2,
+    fr: "Anglais",
+    ar: "اللغة الإنجليزية",
+    alias: ["english", "الإنجليزية"],
+    langue: "English",
+  },
+  { code: "histoire", coefficient: 2, fr: "Histoire", ar: "التاريخ", alias: ["تاريخ"] },
+  { code: "geographie", coefficient: 2, fr: "Géographie", ar: "الجغرافيا", alias: ["geo", "جغرافيا"] },
+  { code: "islamique", coefficient: 2, fr: "Sciences islamiques", ar: "العلوم الإسلامية", alias: [] },
+  {
+    code: "tamazight",
+    coefficient: 2,
+    fr: "Tamazight",
+    ar: "اللغة الأمازيغية",
+    alias: ["tamazigheth", "الأمازيغية"],
+    langue: "Tamazight",
+  },
+  { code: "sport", coefficient: 1, fr: "Sport", ar: "التربية البدنية", alias: ["eps", "الرياضة"] },
+  { code: "art", coefficient: 1, fr: "Éducation artistique", ar: "التربية الفنية", alias: ["dessin"] },
+] as const satisfies readonly {
+  code: string;
+  coefficient: number;
+  fr: string;
+  ar: string;
+  alias: readonly string[];
+  calcul?: boolean;
+  langue?: string;
+}[];
+
+export type CodeMatiere = (typeof MATIERES)[number]["code"];
+export type Matiere = {
+  code: CodeMatiere;
+  coefficient: number;
+  fr: string;
+  ar: string;
+  alias: readonly string[];
+  calcul?: boolean;
+  langue?: string;
+};
+
+export const MATIERE_PAR_DEFAUT: CodeMatiere = "maths";
+
+const parCode = new Map<string, Matiere>(MATIERES.map((m) => [m.code, m]));
+const rangs = new Map<string, number>(MATIERES.map((m, i) => [m.code, i]));
+
+export const estMatiere = (x: unknown): x is CodeMatiere => typeof x === "string" && parCode.has(x);
+
+// Matière d'une ligne lue en base. Tant que la migration 6 n'est pas appliquée, la colonne manque : tout est en maths.
+export const matiereDe = (ligne?: { matiere?: string | null } | null): CodeMatiere =>
+  estMatiere(ligne?.matiere) ? ligne.matiere : MATIERE_PAR_DEFAUT;
+
+export const infosMatiere = (code: CodeMatiere): Matiere => parCode.get(code)!;
+export const nomMatiere = (code: CodeMatiere, langue: Locale) => infosMatiere(code)[langue];
+
+// Nom affiché pour la langue d'un exercice (un texte d'anglais est enregistré comme « fr » : gauche à droite)
+export const nomLangue = (langue: Locale, matiere: CodeMatiere) =>
+  langue === "ar" ? "العربية" : (infosMatiere(matiere).langue ?? "Français");
+
+// Range des lignes par matière, sans changer leur ordre à l'intérieur d'une matière
+export const trierParMatiere = <T extends { matiere?: string | null }>(lignes: T[]): T[] =>
+  [...lignes].sort((a, b) => rangs.get(matiereDe(a))! - rangs.get(matiereDe(b))!);
+
+export const sansAccents = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// Comparaison de noms : sans accents, majuscules ni espaces en trop
+export const cleNom = (nom: string) => sansAccents(nom).replace(/\s+/g, " ").trim();
+
+const parNom = new Map<string, CodeMatiere>(
+  MATIERES.flatMap((m) => [m.code, m.fr, m.ar, ...m.alias].map((nom) => [cleNom(nom), m.code] as const)),
+);
+
+// Retrouve une matière d'après son code ou son nom, en français ou en arabe
+export const lireMatiere = (nom: string): CodeMatiere | null => parNom.get(cleNom(nom)) ?? null;

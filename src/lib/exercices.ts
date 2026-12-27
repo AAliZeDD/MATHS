@@ -1,6 +1,7 @@
 import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { isLocale } from "@/i18n/config";
+import { MATIERE_PAR_DEFAUT, matiereDe } from "@/lib/matieres";
 import type { ExerciceEdition, TextesExercice } from "@/lib/types";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -8,8 +9,13 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 export type ErreurExercice = "titre" | "base" | "migration";
 
 // Les colonnes de traduction existent-elles (migration 5 appliquée) ? null : la base ne répond pas.
-export async function traductionDisponible(supabase: Supabase): Promise<boolean | null> {
-  const { error } = await supabase.from("exercices").select("titre_trad").limit(1);
+export const traductionDisponible = (supabase: Supabase) => colonneExiste(supabase, "titre_trad");
+
+// Les matières existent-elles en base (migration 6 appliquée) ? Sinon tout reste en maths.
+export const matieresDisponibles = (supabase: Supabase) => colonneExiste(supabase, "matiere");
+
+async function colonneExiste(supabase: Supabase, colonne: "titre_trad" | "matiere"): Promise<boolean | null> {
+  const { error } = await supabase.from("exercices").select(colonne).limit(1);
   if (!error) return true;
   return error.code === "42703" || error.code === "PGRST204" ? false : null;
 }
@@ -36,8 +42,10 @@ export async function ecrireExercice(
   const titre = texte(donnees.titre);
   if (!titre) return { erreur: "titre" };
 
-  const bilingue = await traductionDisponible(supabase);
-  if (bilingue === null) return { erreur: "base" };
+  const matiere = matiereDe(donnees);
+  const [bilingue, avecMatieres] = await Promise.all([traductionDisponible(supabase), matieresDisponibles(supabase)]);
+  if (bilingue === null || avecMatieres === null) return { erreur: "base" };
+  if (!avecMatieres && matiere !== MATIERE_PAR_DEFAUT) return { erreur: "migration" };
   if (!bilingue && aUneTraduction(donnees.traduction)) return { erreur: "migration" };
   const trad = donnees.traduction;
   // Ajoute les colonnes de traduction seulement si elles existent
@@ -52,6 +60,7 @@ export async function ecrireExercice(
       langue: isLocale(donnees.langue) ? donnees.langue : "fr",
       enonce: String(donnees.enonce ?? ""),
       publie: Boolean(donnees.publie),
+      ...(avecMatieres && { matiere }),
     },
     { titre_trad: texte(trad?.titre) || null, enonce_trad: texte(trad?.enonce) || null },
   );

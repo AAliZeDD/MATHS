@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useDeferredValue, useMemo, useState, useTransition } from "react";
 import { importerExercices, type EtatImport } from "@/app/actions/exercices";
@@ -10,22 +10,25 @@ import { boutonPrincipal, boutonSecondaire, carte, Message } from "@/components/
 import { directionOf, type Locale } from "@/i18n/config";
 import { autreLangue } from "@/lib/bilingue";
 import {
-  cleChapitre,
   CONSIGNE_IMPORT,
   lireImport,
   MODELE_IMPORT,
+  rangerImport,
   type ExerciceImporte,
 } from "@/lib/importExercice";
-import type { TextesExercice } from "@/lib/types";
+import { MATIERE_PAR_DEFAUT, nomMatiere, type CodeMatiere } from "@/lib/matieres";
+import type { Chapitre, TextesExercice } from "@/lib/types";
 
 export function ImportRapide({
   chapitres,
   titres,
   traductionPossible,
+  matieresPossibles,
 }: {
-  chapitres: string[];
+  chapitres: Chapitre[];
   titres: string[];
   traductionPossible: boolean;
+  matieresPossibles: boolean;
 }) {
   const t = useTranslations("Import");
   const [texte, setTexte] = useState("");
@@ -40,7 +43,9 @@ export function ImportRapide({
     () => (texteLu.trim() ? lireImport(texteLu) : { exercices: [], erreurs: [] }),
     [texteLu],
   );
-  const bloqueParMigration = !traductionPossible && exercices.some((e) => e.traduction);
+  const bloqueParMigration =
+    (!traductionPossible && exercices.some((e) => e.traduction)) ||
+    (!matieresPossibles && exercices.some((e) => rangerImport(e, chapitres).matiere !== MATIERE_PAR_DEFAUT));
   const pret = exercices.length > 0 && erreurs.length === 0 && !bloqueParMigration && texte === texteLu;
 
   async function copier() {
@@ -157,7 +162,8 @@ export function ImportRapide({
           <ApercuImport
             key={i}
             exercice={ex}
-            nouveauChapitre={!chapitres.some((c) => cleChapitre(c) === cleChapitre(ex.chapitre))}
+            matiere={rangerImport(ex, chapitres).matiere}
+            nouveauChapitre={!rangerImport(ex, chapitres).chapitre}
             dejaExistant={titres.includes(ex.original.titre)}
           />
         ))}
@@ -168,21 +174,24 @@ export function ImportRapide({
 
 function ApercuImport({
   exercice,
+  matiere,
   nouveauChapitre,
   dejaExistant,
 }: {
   exercice: ExerciceImporte;
+  matiere: CodeMatiere;
   nouveauChapitre: boolean;
   dejaExistant: boolean;
 }) {
   const t = useTranslations("Import");
+  const langue = useLocale() as Locale;
   return (
     <section className="flex flex-col gap-3">
       <h2 className="font-semibold">
         {t("apercu")} · <bdi>{exercice.original.titre}</bdi>
       </h2>
       <p className="text-sm text-muted">
-        <bdi>{exercice.chapitre || t("sansChapitre")}</bdi>
+        {nomMatiere(matiere, langue)} · <bdi>{exercice.chapitre || t("sansChapitre")}</bdi>
         {exercice.chapitre && nouveauChapitre && ` (${t("nouveauChapitre")})`} · {exercice.difficulte}/5
       </p>
       {dejaExistant && <Message type="erreur">{t("dejaExistant")}</Message>}

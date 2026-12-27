@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { EnTete } from "@/components/EnTete";
+import { matiereDe } from "@/lib/matieres";
 import { createClient } from "@/lib/supabase/server";
 import type { Chapitre, ExerciceEdition } from "@/lib/types";
 import { EditeurExercice } from "../EditeurExercice";
@@ -15,13 +16,15 @@ export default async function PageModifierExercice({ params }: PageProps<"/admin
     supabase.from("solutions").select("*").eq("exercice_id", id).maybeSingle(),
     supabase.from("indices").select("*").eq("exercice_id", id).order("ordre"),
     supabase.from("points_cles").select("*").eq("exercice_id", id).order("ordre"),
-    supabase.from("chapitres").select("id, nom, ordre").order("ordre").order("nom"),
+    supabase.from("chapitres").select("*").order("ordre").order("nom"),
   ]);
   if (!ex) notFound();
 
+  const chapitre = (chapitres as Chapitre[] | null)?.find((c) => c.id === ex.chapitre_id);
   const initial: ExerciceEdition = {
     id: ex.id,
     titre: ex.titre,
+    matiere: matiereDe(chapitre ?? ex),
     chapitre_id: ex.chapitre_id,
     difficulte: ex.difficulte,
     langue: ex.langue,

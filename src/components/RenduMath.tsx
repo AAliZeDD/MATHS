@@ -2,6 +2,7 @@ import ReactMarkdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
+import "katex/contrib/mhchem"; // formules de chimie : $\ce{H2O}$
 import type { Locale } from "@/i18n/config";
 import { normaliserMath } from "@/lib/normaliserMath";
 import { BlocExercice } from "./BlocExercice";

@@ -1,12 +1,16 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   ajouterChapitre,
   deplacerChapitre,
   renommerChapitre,
   supprimerChapitre,
 } from "@/app/actions/chapitres";
+import { ChoixMatiere } from "@/components/ChoixMatiere";
 import { EnTete } from "@/components/EnTete";
-import { boutonPrincipal, boutonSecondaire, carte } from "@/components/ui";
+import { boutonPrincipal, boutonSecondaire, carte, Message } from "@/components/ui";
+import type { Locale } from "@/i18n/config";
+import { matieresDisponibles } from "@/lib/exercices";
+import { MATIERE_PAR_DEFAUT, matiereDe, nomMatiere } from "@/lib/matieres";
 import { createClient } from "@/lib/supabase/server";
 
 const champ =
@@ -14,20 +18,33 @@ const champ =
 const petitBouton =
   "inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border px-3 text-sm font-semibold hover:border-accent disabled:opacity-40";
 
-export default async function PageChapitres() {
+// Chapitres d'une matière (?matiere=..., maths par défaut)
+export default async function PageChapitres({ searchParams }: PageProps<"/admin/chapitres">) {
+  const choix = (await searchParams).matiere;
+  const matiere = matiereDe({ matiere: typeof choix === "string" ? choix : null });
   const t = await getTranslations("Chapitres");
   const supabase = await createClient();
-  const { data: chapitres } = await supabase.from("chapitres").select("id, nom, ordre").order("ordre").order("nom");
+  const [{ data: tous }, migration] = await Promise.all([
+    supabase.from("chapitres").select("*").order("ordre").order("nom"),
+    matieresDisponibles(supabase),
+  ]);
+  const chapitres = tous?.filter((c) => matiereDe(c) === matiere);
+  const bloque = migration === false && matiere !== MATIERE_PAR_DEFAUT;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
       <EnTete />
-      <h1 className="text-2xl font-bold">{t("titre")}</h1>
+      <h1 className="text-2xl font-bold">
+        {t("titre")} · {nomMatiere(matiere, (await getLocale()) as Locale)}
+      </h1>
+      <ChoixMatiere base="/admin/chapitres" active={matiere} />
+      {bloque && <Message type="erreur">{t("migration")}</Message>}
 
       <section className={carte}>
         <form action={ajouterChapitre} className="flex flex-col gap-3 sm:flex-row">
-          <input name="nom" required placeholder={t("nouveau")} aria-label={t("nouveau")} className={champ} />
-          <button type="submit" className={boutonPrincipal}>
+          <input type="hidden" name="matiere" value={matiere} />
+          <input name="nom" required disabled={bloque} placeholder={t("nouveau")} aria-label={t("nouveau")} className={champ} />
+          <button type="submit" disabled={bloque} className={boutonPrincipal}>
             {t("ajouter")}
           </button>
         </form>

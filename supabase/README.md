@@ -9,6 +9,7 @@ Dans Supabase > **SQL Editor** > **New query**, coller puis exécuter (bouton Ru
 3. `migrations/20261220000003_rls_storage.sql` : sécurité RLS et bucket privé `brouillons`
 4. `migrations/20261220000004_un_seul_admin.sql` : un seul compte admin possible
 5. `migrations/20261227000005_v2.sql` : exercices bilingues et type d'erreur (sans elle, le site marche, mais sans traduction ni type d'erreur)
+6. `migrations/20261227000006_matieres.sql` : toutes les matières (sans elle, le site marche, mais tout reste en maths). Elle contient aussi la 5 : si la 5 n'a pas été collée, la 6 suffit
 
 Chaque exécution doit afficher « Success. No rows returned ».
 

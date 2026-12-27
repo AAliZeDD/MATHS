@@ -4,11 +4,15 @@ import { useTranslations } from "next-intl";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { directionOf, type Locale } from "@/i18n/config";
 import { enLangue, type TexteBilingue } from "@/lib/bilingue";
+import { nomLangue, type CodeMatiere } from "@/lib/matieres";
 import { RenduMath } from "./RenduMath";
 
-const NOMS: Record<Locale, string> = { fr: "Français", ar: "العربية" };
-
-const Version = createContext<{ langue: Locale; bilingue: boolean; choisir: (l: Locale) => void } | null>(null);
+const Version = createContext<{
+  langue: Locale;
+  bilingue: boolean;
+  matiere: CodeMatiere;
+  choisir: (l: Locale) => void;
+} | null>(null);
 
 function useVersion() {
   const version = useContext(Version);
@@ -20,21 +24,23 @@ function useVersion() {
 export function FournisseurVersion({
   initiale,
   bilingue,
+  matiere,
   children,
 }: {
   initiale: Locale;
   bilingue: boolean;
+  matiere: CodeMatiere;
   children: ReactNode;
 }) {
   const [choix, choisir] = useState<Locale | null>(null);
   const langue = choix ?? initiale;
-  return <Version.Provider value={{ langue, bilingue, choisir }}>{children}</Version.Provider>;
+  return <Version.Provider value={{ langue, bilingue, matiere, choisir }}>{children}</Version.Provider>;
 }
 
 // Bouton Français / العربية, visible seulement si l'exercice existe dans les deux langues
 export function BasculeVersion() {
   const t = useTranslations("Fiche");
-  const { langue, bilingue, choisir } = useVersion();
+  const { langue, bilingue, matiere, choisir } = useVersion();
   if (!bilingue) return null;
   return (
     <div role="group" aria-label={t("langueExercice")} className="inline-flex rounded-xl border border-border bg-card p-1">
@@ -49,7 +55,7 @@ export function BasculeVersion() {
             langue === l ? "bg-accent text-on-accent" : "hover:text-accent"
           }`}
         >
-          {NOMS[l]}
+          {nomLangue(l, matiere)}
         </button>
       ))}
     </div>

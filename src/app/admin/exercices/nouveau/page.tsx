@@ -1,20 +1,24 @@
 import { getTranslations } from "next-intl/server";
 import { EnTete } from "@/components/EnTete";
 import { textesVides } from "@/lib/importExercice";
+import { matiereDe } from "@/lib/matieres";
 import { createClient } from "@/lib/supabase/server";
 import type { Chapitre, ExerciceEdition } from "@/lib/types";
 import { EditeurExercice } from "../EditeurExercice";
 
-export default async function PageNouvelExercice() {
+export default async function PageNouvelExercice({ searchParams }: PageProps<"/admin/exercices/nouveau">) {
+  const choix = (await searchParams).matiere;
   const t = await getTranslations("Editeur");
   const supabase = await createClient();
-  const { data: chapitres } = await supabase.from("chapitres").select("id, nom, ordre").order("ordre").order("nom");
+  const { data: chapitres } = await supabase.from("chapitres").select("*").order("ordre").order("nom");
 
+  const matiere = matiereDe({ matiere: typeof choix === "string" ? choix : null });
   const vide: ExerciceEdition = {
     titre: "",
+    matiere,
     chapitre_id: null,
     difficulte: 2,
-    langue: "ar",
+    langue: ["francais", "anglais", "tamazight"].includes(matiere) ? "fr" : "ar",
     enonce: "",
     solution: "",
     indices: [],

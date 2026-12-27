@@ -1,6 +1,8 @@
 import type { Locale } from "@/i18n/config";
+import type { CodeMatiere } from "@/lib/matieres";
 
-export type Chapitre = { id: string; nom: string; ordre: number };
+// matiere : absente tant que la migration 6 n'est pas appliquée (voir matiereDe)
+export type Chapitre = { id: string; nom: string; ordre: number; matiere?: string | null };
 
 // Textes d'un exercice dans UNE langue
 export type TextesExercice = {
@@ -14,6 +16,7 @@ export type TextesExercice = {
 // Données d'un exercice telles que l'admin les édite
 export type ExerciceEdition = TextesExercice & {
   id?: string;
+  matiere: CodeMatiere;
   chapitre_id: string | null;
   difficulte: number; // 1 à 5
   langue: Locale; // langue d'origine ; la traduction est dans l'autre langue

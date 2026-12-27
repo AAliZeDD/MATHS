@@ -1,21 +1,20 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { enregistrerExercice, supprimerExercice, type EtatEnregistrement } from "@/app/actions/exercices";
 import { FeuilleA4 } from "@/components/FeuilleA4";
 import { RenduMath } from "@/components/RenduMath";
 import { boutonPrincipal, boutonSecondaire, carte, Message } from "@/components/ui";
-import { directionOf } from "@/i18n/config";
+import { directionOf, type Locale } from "@/i18n/config";
 import { autreLangue } from "@/lib/bilingue";
 import { lireImport } from "@/lib/importExercice";
+import { MATIERES, matiereDe, nomLangue, nomMatiere, type CodeMatiere } from "@/lib/matieres";
 import type { Chapitre, ExerciceEdition, TextesExercice } from "@/lib/types";
 
 type VersionEditee = "originale" | "traduction";
 type Onglet = "enonce" | "solution" | "bilan";
-
-const NOMS_LANGUES = { fr: "Français", ar: "العربية" } as const;
 
 const champ =
   "w-full rounded-xl border border-border bg-bg px-3 py-2 text-text outline-none focus:border-accent";
@@ -24,6 +23,7 @@ const zoneTexte = `${champ} min-h-40 text-sm leading-relaxed [unicode-bidi:plain
 
 export function EditeurExercice({ initial, chapitres }: { initial: ExerciceEdition; chapitres: Chapitre[] }) {
   const t = useTranslations("Editeur");
+  const interfaceLangue = useLocale() as Locale;
   const router = useRouter();
   const [ex, setEx] = useState<ExerciceEdition>(initial);
   const [version, setVersion] = useState<VersionEditee>("originale");
@@ -107,7 +107,7 @@ export function EditeurExercice({ initial, chapitres }: { initial: ExerciceEditi
               }`}
             >
               {v === "originale" ? t("versionOriginale") : t("versionTraduite")} ·{" "}
-              <bdi>{NOMS_LANGUES[v === "originale" ? ex.langue : autreLangue(ex.langue)]}</bdi>
+              <bdi>{nomLangue(v === "originale" ? ex.langue : autreLangue(ex.langue), ex.matiere)}</bdi>
             </button>
           ))}
         </div>
@@ -128,7 +128,24 @@ export function EditeurExercice({ initial, chapitres }: { initial: ExerciceEditi
         </label>
         {!enTraduction && (
           <>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium">{t("matiere")}</span>
+                <select
+                  value={ex.matiere}
+                  onChange={(e) => {
+                    maj("matiere", e.target.value as CodeMatiere);
+                    maj("chapitre_id", null); // les chapitres sont propres à chaque matière
+                  }}
+                  className={`${champ} min-h-11`}
+                >
+                  {MATIERES.map((m) => (
+                    <option key={m.code} value={m.code}>
+                      {m[interfaceLangue]}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label className="flex flex-col gap-1.5">
                 <span className="text-sm font-medium">{t("chapitre")}</span>
                 <select
@@ -137,11 +154,13 @@ export function EditeurExercice({ initial, chapitres }: { initial: ExerciceEditi
                   className={`${champ} min-h-11`}
                 >
                   <option value="">{t("sansChapitre")}</option>
-                  {chapitres.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.nom}
-                    </option>
-                  ))}
+                  {chapitres
+                    .filter((c) => matiereDe(c) === ex.matiere)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nom}
+                      </option>
+                    ))}
                 </select>
               </label>
               <label className="flex flex-col gap-1.5">
@@ -165,7 +184,7 @@ export function EditeurExercice({ initial, chapitres }: { initial: ExerciceEditi
                   onChange={(e) => maj("langue", e.target.value as ExerciceEdition["langue"])}
                   className={`${champ} min-h-11`}
                 >
-                  <option value="fr">Français</option>
+                  <option value="fr">{nomLangue("fr", ex.matiere)}</option>
                   <option value="ar">العربية</option>
                 </select>
               </label>
@@ -237,7 +256,7 @@ export function EditeurExercice({ initial, chapitres }: { initial: ExerciceEditi
         enTete={
           <div lang={langue} dir={dir} className="flex justify-between gap-4 text-sm">
             <span>
-              {nomChapitre ?? ""} {nomChapitre ? "·" : ""} {ex.difficulte}/5
+              {[nomMatiere(ex.matiere, interfaceLangue), nomChapitre, `${ex.difficulte}/5`].filter(Boolean).join(" · ")}
             </span>
             <span className="font-semibold">{textes.titre}</span>
           </div>

@@ -73,7 +73,8 @@
     "descendre": "Descendre",
     "supprimer": "Supprimer",
     "aucun": "Aucun chapitre pour l'instant.",
-    "noteSuppression": "Supprimer un chapitre ne supprime pas ses exercices : ils deviennent « sans chapitre »."
+    "noteSuppression": "Supprimer un chapitre ne supprime pas ses exercices : ils deviennent « sans chapitre ».",
+    "migration": "Pour ajouter des chapitres dans cette matière, colle d'abord le fichier SQL n° 6 dans Supabase."
   },
   "ExercicesAdmin": {
     "titre": "Exercices",
@@ -84,7 +85,8 @@
     "publie": "Publié",
     "brouillon": "En préparation",
     "aucun": "Aucun exercice pour l'instant.",
-    "importer": "Import rapide"
+    "importer": "Import rapide",
+    "aucunMatiere": "Aucun exercice dans cette matière pour l'instant."
   },
   "Editeur": {
     "nouveau": "Nouvel exercice",
@@ -127,7 +129,8 @@
     "traductionMultiple": "Colle un seul exercice à la fois ici.",
     "nombreDifferent": "Il faut {indices} indice(s) et {points} point(s), comme dans la version originale.",
     "aucunElement": "Rien à traduire : la version originale n'en a pas.",
-    "erreur_migration": "Pour enregistrer une traduction, colle d'abord le fichier SQL n° 5 dans Supabase."
+    "erreur_migration": "Pour enregistrer une traduction ou une autre matière que les maths, colle d'abord le fichier SQL n° 6 dans Supabase.",
+    "matiere": "Matière"
   },
   "Liste": {
     "titre": "Exercices",
@@ -287,7 +290,7 @@
     "nouveauChapitre": "nouveau chapitre, il sera créé",
     "sansChapitre": "Sans chapitre",
     "dejaExistant": "Un exercice porte déjà ce titre : vérifie que tu ne l'importes pas deux fois.",
-    "migration": "Ce texte contient une traduction. Colle d'abord le fichier SQL n° 5 dans Supabase.",
+    "migration": "Ce texte contient une traduction ou une autre matière que les maths. Colle d'abord le fichier SQL n° 6 dans Supabase.",
     "resultat": "Résultat",
     "importe": "importé",
     "echec": "pas importé : l'enregistrement a échoué, réessaie",
@@ -303,7 +306,8 @@
     "pb_titre": "Il manque le titre (@titre).",
     "pb_enonce": "Il manque l'énoncé dans une des langues : {detail}",
     "pb_nombreIndices": "Il faut autant d'indices dans les deux langues : {detail}",
-    "pb_nombrePoints": "Il faut autant de points à retenir dans les deux langues : {detail}"
+    "pb_nombrePoints": "Il faut autant de points à retenir dans les deux langues : {detail}",
+    "pb_matiere": "Matière inconnue : « {detail} ». Écris par exemple physique, sciences ou anglais."
   },
   "Stats": {
     "titre": "Statistiques",
@@ -326,12 +330,22 @@
     "erreursFrequentes": "Erreurs les plus fréquentes",
     "aideErreurs": "Type d'erreur choisi par l'élève à la fin d'un essai raté ou à moitié réussi.",
     "pasDeType": "Aucun type d'erreur indiqué pour l'instant.",
-    "typeMigration": "Pour compter les types d'erreur, colle le fichier SQL n° 5 dans Supabase.",
+    "typeMigration": "Pour compter les types d'erreur, colle le fichier SQL n° 6 dans Supabase.",
     "surtoutEn": "surtout en : {chapitre}",
     "bloquants": "Exercices qui bloquent",
     "nbEchecs": "{n, plural, one {# essai non réussi} other {# essais non réussis}}",
     "aucunBloquant": "Aucun exercice raté.",
     "dernieresErreurs": "Ce qu'il a écrit dans « Mon erreur »",
-    "pasErreurs": "Rien d'écrit pour l'instant."
+    "pasErreurs": "Rien d'écrit pour l'instant.",
+    "parMatiere": "Résultats par matière",
+    "aucuneMatiere": "{nom} n'a encore terminé aucun exercice dans cette matière."
+  },
+  "Matieres": {
+    "choisir": "Matière",
+    "toutes": "Toutes",
+    "mesMatieres": "Mes matières",
+    "coefficient": "coefficient {n}",
+    "avancement": "{n} / {total} réussis",
+    "vide": "Pas encore d'exercice"
   }
 }
