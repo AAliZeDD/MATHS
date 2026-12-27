@@ -1,6 +1,5 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { ChoixMatiere } from "@/components/ChoixMatiere";
 import { EnTete } from "@/components/EnTete";
 import { TitreExercice } from "@/components/TitreExercice";
 import { carte } from "@/components/ui";
@@ -80,13 +79,6 @@ export default async function PageStatistiques({ searchParams }: PageProps<"/adm
           </nav>
         )}
       </div>
-
-      <ChoixMatiere
-        base="/admin/statistiques"
-        active={matiere}
-        toutes
-        params={eleve && eleve.id !== eleves?.[0]?.id ? { eleve: eleve.id } : {}}
-      />
 
       {!eleve ? (
         <p className={`${carte} text-muted`}>{t("aucunEleve")}</p>

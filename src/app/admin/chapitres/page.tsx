@@ -5,7 +5,6 @@ import {
   renommerChapitre,
   supprimerChapitre,
 } from "@/app/actions/chapitres";
-import { ChoixMatiere } from "@/components/ChoixMatiere";
 import { EnTete } from "@/components/EnTete";
 import { boutonPrincipal, boutonSecondaire, carte, Message } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
@@ -37,7 +36,6 @@ export default async function PageChapitres({ searchParams }: PageProps<"/admin/
       <h1 className="text-2xl font-bold">
         {t("titre")} · {nomMatiere(matiere, (await getLocale()) as Locale)}
       </h1>
-      <ChoixMatiere base="/admin/chapitres" active={matiere} />
       {bloque && <Message type="erreur">{t("migration")}</Message>}
 
       <section className={carte}>

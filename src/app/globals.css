@@ -40,6 +40,7 @@
   --matiere-tamazight: #a16207;
   --matiere-sport: #db2777;
   --matiere-art: #9333ea;
+  --matiere-grise: #6b7280; /* matière non choisie */
   --sur-matiere: #ffffff;
   color-scheme: light;
 }
@@ -73,6 +74,7 @@
   --matiere-tamazight: #facc15;
   --matiere-sport: #f472b6;
   --matiere-art: #c084fc;
+  --matiere-grise: #64748b;
   --sur-matiere: #0f172a;
   color-scheme: dark;
 }

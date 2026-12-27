@@ -351,6 +351,12 @@
     "aucunChapitre": "Pas encore de chapitre.",
     "sansChapitre": "Sans chapitre",
     "tousLesExercices": "Tous les exercices",
-    "gererChapitres": "Gérer les chapitres"
+    "gererChapitres": "Gérer les chapitres",
+    "liste": "Liste",
+    "ouvrirListe": "Ouvrir la liste des matières",
+    "fermer": "Fermer",
+    "chargement": "Chargement…",
+    "erreurListe": "La liste n'a pas pu être lue. Ferme-la puis rouvre-la.",
+    "coef": "coef. {n}"
   }
 }

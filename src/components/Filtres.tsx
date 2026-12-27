@@ -20,7 +20,7 @@ const options = (chapitres: Chapitre[]) =>
   ));
 
 // Filtres de la liste : chaque changement met à jour l'URL (?chapitre=...&difficulte=...&statut=...)
-// matiere : déjà choisie au-dessus (ChoixMatiere) ; sans choix, les chapitres sont groupés par matière.
+// matiere : déjà choisie au-dessus (NavMatieres) ; sans choix, les chapitres sont groupés par matière.
 export function Filtres({
   chapitres,
   matiere,

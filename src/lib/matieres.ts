@@ -5,6 +5,7 @@ import type { Chapitre } from "@/lib/types";
  * Matières de 2AS sciences expérimentales, de la plus importante (coefficient) à la moins importante.
  * La base garde seulement le code (chapitres.matiere, exercices.matiere) : pour changer un nom ou un
  * coefficient, ou ajouter une matière, il suffit de modifier cette liste.
+ *   court  : nom court, pour la barre du haut
  *   alias  : autres noms acceptés par l'import rapide
  *   calcul : proposer « erreur de calcul » dans le bilan
  *   langue : nom de la langue des textes écrits de gauche à droite, si ce n'est pas le français
@@ -15,7 +16,7 @@ export const MATIERES = [
     coefficient: 6,
     fr: "Sciences naturelles",
     ar: "علوم الطبيعة والحياة",
-    alias: ["svt", "sciences de la nature et de la vie", "العلوم الطبيعية"],
+    court: { fr: "Sciences", ar: "العلوم" }, alias: ["svt", "sciences de la nature et de la vie", "العلوم الطبيعية"],
     calcul: true,
   },
   {
@@ -23,7 +24,7 @@ export const MATIERES = [
     coefficient: 5,
     fr: "Maths",
     ar: "الرياضيات",
-    alias: ["mathematiques", "math", "رياضيات"],
+    court: { fr: "Maths", ar: "الرياضيات" }, alias: ["mathematiques", "math", "رياضيات"],
     calcul: true,
   },
   {
@@ -31,37 +32,38 @@ export const MATIERES = [
     coefficient: 5,
     fr: "Physique",
     ar: "العلوم الفيزيائية",
-    alias: ["physique-chimie", "sciences physiques", "chimie", "الفيزياء"],
+    court: { fr: "Physique", ar: "الفيزياء" }, alias: ["physique-chimie", "sciences physiques", "chimie", "الفيزياء"],
     calcul: true,
   },
-  { code: "arabe", coefficient: 2, fr: "Arabe", ar: "اللغة العربية", alias: ["العربية"] },
-  { code: "francais", coefficient: 2, fr: "Français", ar: "اللغة الفرنسية", alias: ["الفرنسية"] },
+  { code: "arabe", coefficient: 2, fr: "Arabe", ar: "اللغة العربية", court: { fr: "Arabe", ar: "العربية" }, alias: ["العربية"] },
+  { code: "francais", coefficient: 2, fr: "Français", ar: "اللغة الفرنسية", court: { fr: "Français", ar: "الفرنسية" }, alias: ["الفرنسية"] },
   {
     code: "anglais",
     coefficient: 2,
     fr: "Anglais",
     ar: "اللغة الإنجليزية",
-    alias: ["english", "الإنجليزية"],
+    court: { fr: "Anglais", ar: "الإنجليزية" }, alias: ["english", "الإنجليزية"],
     langue: "English",
   },
-  { code: "histoire", coefficient: 2, fr: "Histoire", ar: "التاريخ", alias: ["تاريخ"] },
-  { code: "geographie", coefficient: 2, fr: "Géographie", ar: "الجغرافيا", alias: ["geo", "جغرافيا"] },
-  { code: "islamique", coefficient: 2, fr: "Sciences islamiques", ar: "العلوم الإسلامية", alias: [] },
+  { code: "histoire", coefficient: 2, fr: "Histoire", ar: "التاريخ", court: { fr: "Histoire", ar: "التاريخ" }, alias: ["تاريخ"] },
+  { code: "geographie", coefficient: 2, fr: "Géographie", ar: "الجغرافيا", court: { fr: "Géo", ar: "الجغرافيا" }, alias: ["geo", "جغرافيا"] },
+  { code: "islamique", coefficient: 2, fr: "Sciences islamiques", ar: "العلوم الإسلامية", court: { fr: "Islamique", ar: "الإسلامية" }, alias: [] },
   {
     code: "tamazight",
     coefficient: 2,
     fr: "Tamazight",
     ar: "اللغة الأمازيغية",
-    alias: ["tamazigheth", "الأمازيغية"],
+    court: { fr: "Tamazight", ar: "الأمازيغية" }, alias: ["tamazigheth", "الأمازيغية"],
     langue: "Tamazight",
   },
-  { code: "sport", coefficient: 1, fr: "Sport", ar: "التربية البدنية", alias: ["eps", "الرياضة"] },
-  { code: "art", coefficient: 1, fr: "Éducation artistique", ar: "التربية الفنية", alias: ["dessin"] },
+  { code: "sport", coefficient: 1, fr: "Sport", ar: "التربية البدنية", court: { fr: "Sport", ar: "الرياضة" }, alias: ["eps", "الرياضة"] },
+  { code: "art", coefficient: 1, fr: "Éducation artistique", ar: "التربية الفنية", court: { fr: "Art", ar: "الفنية" }, alias: ["dessin"] },
 ] as const satisfies readonly {
   code: string;
   coefficient: number;
   fr: string;
   ar: string;
+  court: { fr: string; ar: string };
   alias: readonly string[];
   calcul?: boolean;
   langue?: string;
@@ -73,6 +75,7 @@ export type Matiere = {
   coefficient: number;
   fr: string;
   ar: string;
+  court: { fr: string; ar: string };
   alias: readonly string[];
   calcul?: boolean;
   langue?: string;

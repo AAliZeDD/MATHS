@@ -2,26 +2,21 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { BlocsMatieres } from "@/components/BlocsMatieres";
 import { EnTete } from "@/components/EnTete";
-import type { Statut } from "@/components/BadgeStatut";
 import { TitreExercice } from "@/components/TitreExercice";
 import { boutonSecondaire, carte } from "@/components/ui";
 import { getProfilCourant } from "@/lib/auth";
 import type { LigneExercice } from "@/lib/bilingue";
 import type { Locale } from "@/i18n/config";
-import { MATIERES, matiereDe, nomMatiere, resumerMatieres } from "@/lib/matieres";
+import { MATIERES, matiereDe, nomMatiere } from "@/lib/matieres";
 import { parExercice, prochaineRevision, type Essai } from "@/lib/revision";
 import { createClient } from "@/lib/supabase/server";
 import { toutLire } from "@/lib/toutLire";
-import type { Chapitre } from "@/lib/types";
 
 type LigneListe = LigneExercice & {
   id: string;
-  chapitre_id: string | null;
   chapitre_nom: string | null;
   matiere?: string | null;
-  statut: Statut;
 };
 
 const MAX_A_FAIRE = 5;
@@ -33,13 +28,12 @@ export default async function Accueil() {
   if (profil?.role === "admin") redirect("/admin/statistiques");
 
   const t = await getTranslations("Accueil");
-  const tm = await getTranslations("Matieres");
   const langue = (await getLocale()) as Locale;
   const format = await getFormatter();
   const supabase = await createClient();
 
   // Le RLS ne renvoie à l'élève que les exercices publiés et ses propres tentatives
-  const [exercices, essais, { data: chapitres }] = await Promise.all([
+  const [exercices, essais] = await Promise.all([
     toutLire<LigneListe>((de, a) =>
       supabase
         .from("exercices_avec_statut")
@@ -57,7 +51,6 @@ export default async function Accueil() {
         .order("id")
         .range(de, a),
     ),
-    supabase.from("chapitres").select("*").order("ordre").order("nom"),
   ]);
 
   const essaisPar = parExercice(essais);
@@ -126,10 +119,6 @@ export default async function Accueil() {
         <Link href="/exercices" className={`${boutonSecondaire} self-start`}>
           {t("toutVoir")}
         </Link>
-      </Section>
-
-      <Section titre={tm("mesMatieres")}>
-        <BlocsMatieres matieres={resumerMatieres(exercices, (chapitres ?? []) as Chapitre[])} />
       </Section>
 
       {prochaines.length > 0 && (

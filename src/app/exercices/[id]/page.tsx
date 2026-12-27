@@ -63,7 +63,7 @@ export default async function PageExercice({ params }: PageProps<"/exercices/[id
   const conteneur = (contenu: React.ReactNode) => (
     <FournisseurVersion initiale={estBilingue ? interfaceLangue : langue} bilingue={estBilingue} matiere={matiere}>
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10 print:p-0">
-        <EnTete />
+        <EnTete matiere={matiere} />
         <div className="no-print flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">
             <TexteVersion texte={exercice.titre} />
