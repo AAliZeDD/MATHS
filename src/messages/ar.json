@@ -346,6 +346,11 @@
     "mesMatieres": "موادي",
     "coefficient": "المعامل {n}",
     "avancement": "{n} / {total} ناجحة",
-    "vide": "لا توجد تمارين بعد"
+    "vide": "لا توجد تمارين بعد",
+    "chapitresDe": "الفصول · {matiere}",
+    "aucunChapitre": "لا توجد فصول بعد.",
+    "sansChapitre": "بدون فصل",
+    "tousLesExercices": "كل التمارين",
+    "gererChapitres": "إدارة الفصول"
   }
 }

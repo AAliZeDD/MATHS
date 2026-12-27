@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { IconeMatiere, styleMatiere } from "@/components/IconeMatiere";
 import type { Locale } from "@/i18n/config";
 import { MATIERES, type CodeMatiere } from "@/lib/matieres";
 
@@ -33,10 +34,18 @@ export async function ChoixMatiere({
           key={code ?? "toutes"}
           href={lien(code)}
           aria-current={code === active ? "page" : undefined}
-          className={`inline-flex min-h-11 items-center rounded-xl border px-3 text-sm font-semibold ${
-            code === active ? "border-accent bg-accent text-on-accent" : "border-border hover:border-accent"
+          style={code ? styleMatiere(code) : undefined}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-xl border-2 px-3 text-sm font-semibold ${
+            !code
+              ? code === active
+                ? "border-accent bg-accent text-on-accent"
+                : "border-border hover:border-accent"
+              : `bg-[color-mix(in_srgb,var(--m)_16%,var(--card))] hover:border-[var(--m)] ${
+                  code === active ? "border-[var(--m)]" : "border-transparent"
+                }`
           }`}
         >
+          {code && <IconeMatiere code={code} className="size-5 shrink-0 text-[var(--m)]" />}
           {nom}
         </Link>
       ))}

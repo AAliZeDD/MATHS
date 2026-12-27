@@ -346,6 +346,11 @@
     "mesMatieres": "Mes matières",
     "coefficient": "coefficient {n}",
     "avancement": "{n} / {total} réussis",
-    "vide": "Pas encore d'exercice"
+    "vide": "Pas encore d'exercice",
+    "chapitresDe": "Chapitres · {matiere}",
+    "aucunChapitre": "Pas encore de chapitre.",
+    "sansChapitre": "Sans chapitre",
+    "tousLesExercices": "Tous les exercices",
+    "gererChapitres": "Gérer les chapitres"
   }
 }

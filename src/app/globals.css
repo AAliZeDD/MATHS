@@ -27,6 +27,20 @@
   --papier: #ffffff;
   --encre: #111827;
   --papier-bord: #e5e7eb;
+  /* Une couleur par matière, et la couleur du symbole posé dessus */
+  --matiere-sciences: #15803d;
+  --matiere-maths: #4f46e5;
+  --matiere-physique: #c2410c;
+  --matiere-arabe: #0f766e;
+  --matiere-francais: #2563eb;
+  --matiere-anglais: #dc2626;
+  --matiere-histoire: #854d0e;
+  --matiere-geographie: #0e7490;
+  --matiere-islamique: #4d7c0f;
+  --matiere-tamazight: #a16207;
+  --matiere-sport: #db2777;
+  --matiere-art: #9333ea;
+  --sur-matiere: #ffffff;
   color-scheme: light;
 }
 
@@ -46,6 +60,20 @@
   --papier: #f8fafc;
   --encre: #0f172a;
   --papier-bord: #334155;
+  /* Une couleur par matière, et la couleur du symbole posé dessus */
+  --matiere-sciences: #4ade80;
+  --matiere-maths: #a5b4fc;
+  --matiere-physique: #fb923c;
+  --matiere-arabe: #2dd4bf;
+  --matiere-francais: #60a5fa;
+  --matiere-anglais: #f87171;
+  --matiere-histoire: #d6a57a;
+  --matiere-geographie: #22d3ee;
+  --matiere-islamique: #a3e635;
+  --matiere-tamazight: #facc15;
+  --matiere-sport: #f472b6;
+  --matiere-art: #c084fc;
+  --sur-matiere: #0f172a;
   color-scheme: dark;
 }
 
