@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { Chapitre } from "@/lib/types";
 
 /**
  * Matières de 2AS sciences expérimentales, de la plus importante (coefficient) à la moins importante.
@@ -109,3 +110,31 @@ const parNom = new Map<string, CodeMatiere>(
 
 // Retrouve une matière d'après son code ou son nom, en français ou en arabe
 export const lireMatiere = (nom: string): CodeMatiere | null => parNom.get(cleNom(nom)) ?? null;
+
+type Avancement = { total: number; reussis: number };
+export type ResumeMatiere = { code: CodeMatiere; chapitres: ({ id: string | null; nom: string | null } & Avancement)[] } & Avancement;
+
+// Avancement par matière et par chapitre. chapitres : déjà triés ; id null : exercices sans chapitre.
+export function resumerMatieres(
+  exercices: { chapitre_id: string | null; matiere?: string | null; statut: string }[],
+  chapitres: Chapitre[],
+): ResumeMatiere[] {
+  const compter = (liste: typeof exercices): Avancement => ({
+    total: liste.length,
+    reussis: liste.filter((e) => e.statut === "reussi").length,
+  });
+  return MATIERES.map(({ code }) => {
+    const siens = exercices.filter((e) => matiereDe(e) === code);
+    const sansChapitre = siens.filter((e) => !e.chapitre_id);
+    return {
+      code,
+      ...compter(siens),
+      chapitres: [
+        ...chapitres
+          .filter((c) => matiereDe(c) === code)
+          .map((c) => ({ id: c.id, nom: c.nom, ...compter(siens.filter((e) => e.chapitre_id === c.id)) })),
+        ...(sansChapitre.length > 0 ? [{ id: null, nom: null, ...compter(sansChapitre) }] : []),
+      ],
+    };
+  });
+}

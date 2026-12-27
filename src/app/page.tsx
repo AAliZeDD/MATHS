@@ -2,6 +2,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { BlocsMatieres } from "@/components/BlocsMatieres";
 import { EnTete } from "@/components/EnTete";
 import type { Statut } from "@/components/BadgeStatut";
 import { TitreExercice } from "@/components/TitreExercice";
@@ -9,13 +10,15 @@ import { boutonSecondaire, carte } from "@/components/ui";
 import { getProfilCourant } from "@/lib/auth";
 import type { LigneExercice } from "@/lib/bilingue";
 import type { Locale } from "@/i18n/config";
-import { MATIERES, matiereDe, nomMatiere } from "@/lib/matieres";
+import { MATIERES, matiereDe, nomMatiere, resumerMatieres } from "@/lib/matieres";
 import { parExercice, prochaineRevision, type Essai } from "@/lib/revision";
 import { createClient } from "@/lib/supabase/server";
 import { toutLire } from "@/lib/toutLire";
+import type { Chapitre } from "@/lib/types";
 
 type LigneListe = LigneExercice & {
   id: string;
+  chapitre_id: string | null;
   chapitre_nom: string | null;
   matiere?: string | null;
   statut: Statut;
@@ -36,7 +39,7 @@ export default async function Accueil() {
   const supabase = await createClient();
 
   // Le RLS ne renvoie à l'élève que les exercices publiés et ses propres tentatives
-  const [exercices, essais] = await Promise.all([
+  const [exercices, essais, { data: chapitres }] = await Promise.all([
     toutLire<LigneListe>((de, a) =>
       supabase
         .from("exercices_avec_statut")
@@ -54,6 +57,7 @@ export default async function Accueil() {
         .order("id")
         .range(de, a),
     ),
+    supabase.from("chapitres").select("*").order("ordre").order("nom"),
   ]);
 
   const essaisPar = parExercice(essais);
@@ -71,10 +75,6 @@ export default async function Accueil() {
   const aContinuer = suivis.filter((s) => s.dernier && !s.dernier.auto_evaluation);
   const nouveaux = suivis.filter((s) => !s.dernier);
   const aFaire = alterner(nouveaux.map((s) => s.exercice)).slice(0, MAX_A_FAIRE);
-  const matieres = MATIERES.map((m) => {
-    const siens = exercices.filter((e) => matiereDe(e) === m.code);
-    return { ...m, total: siens.length, reussis: siens.filter((e) => e.statut === "reussi").length };
-  });
   // Matière, puis un détail (chapitre, motif de révision, date...)
   const noter = (e: LigneListe, detail?: string | null) =>
     [nomMatiere(matiereDe(e), langue), detail].filter(Boolean).join(" · ");
@@ -129,27 +129,7 @@ export default async function Accueil() {
       </Section>
 
       <Section titre={tm("mesMatieres")}>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {matieres.map((m) => (
-            <li key={m.code}>
-              <Link
-                href={`/exercices?matiere=${m.code}`}
-                className="flex h-full min-h-24 flex-col gap-1 rounded-2xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-accent"
-              >
-                <span className="font-semibold">{m[langue]}</span>
-                <span className="text-sm text-muted">{tm("coefficient", { n: m.coefficient })}</span>
-                <span className="mt-auto text-sm text-muted">
-                  {m.total > 0 ? tm("avancement", { n: m.reussis, total: m.total }) : tm("vide")}
-                </span>
-                {m.total > 0 && (
-                  <span className="h-1.5 overflow-hidden rounded-full bg-border" aria-hidden="true">
-                    <span className="block h-full bg-accent" style={{ width: `${(m.reussis / m.total) * 100}%` }} />
-                  </span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <BlocsMatieres matieres={resumerMatieres(exercices, (chapitres ?? []) as Chapitre[])} />
       </Section>
 
       {prochaines.length > 0 && (
