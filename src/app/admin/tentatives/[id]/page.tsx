@@ -24,7 +24,7 @@ export default async function PageTentative({ params }: PageProps<"/admin/tentat
   const { data: x } = await supabase
     .from("tentatives")
     .select(
-      "*, exercices(*), profils(nom), commentaires(id, contenu, created_at)",
+      "*, exercices(*), profils(nom), commentaires(*)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -33,7 +33,7 @@ export default async function PageTentative({ params }: PageProps<"/admin/tentat
   const ex = x.exercices as unknown as LigneExercice & { enonce: string };
   const enonce = enLangue(bilingue(ex.langue, ex.enonce, ex.enonce_trad), (await getLocale()) as Locale);
   const eleve = (x.profils as unknown as { nom: string } | null)?.nom;
-  const commentaires = ((x.commentaires ?? []) as { id: string; contenu: string; created_at: string }[]).sort((a, b) =>
+  const commentaires = ((x.commentaires ?? []) as { id: string; contenu: string; created_at: string; lu_at?: string | null }[]).sort((a, b) =>
     a.created_at.localeCompare(b.created_at),
   );
   const photos = (await photosDesTentatives([x.id])).get(x.id) ?? [];
@@ -101,7 +101,11 @@ export default async function PageTentative({ params }: PageProps<"/admin/tentat
         {commentaires.map((c) => (
           <div key={c.id} className="flex items-start justify-between gap-3 rounded-xl bg-bg p-3">
             <div className="min-w-0">
-              <p className="text-xs text-muted">{date(c.created_at)}</p>
+              <p className="text-xs text-muted">
+                {date(c.created_at)}
+                {/* lu_at absent : migration 8 pas appliquée */}
+                {c.lu_at !== undefined && ` · ${c.lu_at ? t("luLe", { date: date(c.lu_at) }) : t("pasEncoreLu")}`}
+              </p>
               <p dir="auto" className="whitespace-pre-wrap [unicode-bidi:plaintext]">
                 {c.contenu}
               </p>

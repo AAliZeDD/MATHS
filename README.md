@@ -48,6 +48,12 @@ Chaque matière a des leçons (table `lecons`, lecture libre), des exercices et 
 
 Liste, noms et coefficients dans `src/lib/matieres.ts`. La base garde seulement le code de la matière, sur le chapitre et sur l'exercice.
 
+## Suivi du trimestre
+
+- `/admin/suivi`, `/admin/notes`, `/admin/planning`, `/admin/examens` ; côté élève : accueil, `/notes`, `/examens`.
+- Formule de la moyenne : `src/lib/notes.ts` (`POIDS`). Coefficients : `src/lib/matieres.ts`.
+- La semaine commence le dimanche, dates à l'heure algérienne : `src/lib/calendrier.ts`.
+
 ## Révisions (répétition espacée)
 
 Calculées depuis les tentatives dans `src/lib/revision.ts` : raté = 2 jours, à moitié = 4 jours, réussi après un échec = une vérification 7 jours plus tard.

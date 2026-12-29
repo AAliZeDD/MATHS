@@ -36,3 +36,7 @@ export function Message({ type, children }: { type: "erreur" | "succes"; childre
     </p>
   );
 }
+
+// Liste déroulante, date ou nombre dans un formulaire
+export const champSuivi =
+  "min-h-11 w-full min-w-0 rounded-xl border border-border bg-bg px-3 text-text outline-none focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/40";

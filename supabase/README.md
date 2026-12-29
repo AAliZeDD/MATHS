@@ -11,6 +11,7 @@ Dans Supabase > **SQL Editor** > **New query**, coller puis exécuter (bouton Ru
 5. `migrations/20261227000005_v2.sql` : exercices bilingues et type d'erreur (sans elle, le site marche, mais sans traduction ni type d'erreur)
 6. `migrations/20261227000006_matieres.sql` : toutes les matières (sans elle, le site marche, mais tout reste en maths). Elle contient aussi la 5 : si la 5 n'a pas été collée, la 6 suffit
 7. `migrations/20261227000007_lecons_sujets.sql` : leçons et sujets d'examen. Elle contient aussi les 5 et 6 : si elles n'ont pas été collées, la 7 suffit
+8. `migrations/20261229000008_suivi.sql` : notes, planning, examens, commentaires lus. Elle contient aussi les 5, 6 et 7 : si elles n'ont pas été collées, la 8 suffit
 
 Chaque exécution doit afficher « Success. No rows returned ».
 
@@ -33,3 +34,4 @@ Authentication > **Sign In / Providers** : désactiver **Allow new users to sign
 - Photos : bucket privé, chacun dans son dossier `{eleve_id}/{tentative_id}/`, ajout possible seulement avant l'envoi, 1 Mo max, JPEG ou WebP.
 - L'élève ne peut pas changer son rôle ; seuls `nom`, `langue_preferee` et `theme_prefere` sont modifiables.
 - Commentaires : écrits par l'admin, lus par l'élève concerné.
+- Notes, objectifs et examens : écrits par l'admin, lus par l'élève concerné. L'élève peut seulement cocher ses objectifs et marquer un commentaire comme lu.
