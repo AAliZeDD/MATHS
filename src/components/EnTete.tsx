@@ -8,14 +8,17 @@ import { NavMatieres } from "./NavMatieres";
 import { ThemeToggle } from "./ThemeToggle";
 
 const LIENS_ADMIN = [
-  ["/admin/statistiques", "statistiques"],
+  ["/admin/suivi", "suivi"],
   ["/admin/exercices", "exercices"],
   ["/admin/tentatives", "tentatives"],
+  ["/admin/statistiques", "statistiques"],
   ["/admin/comptes", "comptes"],
 ] as const;
 const LIENS_ELEVE = [
   ["/", "accueil"],
   ["/exercices", "exercices"],
+  ["/examens", "examens"],
+  ["/notes", "notes"],
 ] as const;
 
 // matiere : celle de l'exercice affiché (sinon la barre des matières suit ?matiere=...)

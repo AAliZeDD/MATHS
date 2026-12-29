@@ -28,7 +28,7 @@ const formatJour = new Intl.DateTimeFormat("en-CA", {
 });
 export const jourDe = (date: Date | string) => formatJour.format(new Date(date));
 
-function ajouterJours(jour: string, n: number) {
+export function ajouterJours(jour: string, n: number) {
   const d = new Date(`${jour}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);

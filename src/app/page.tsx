@@ -2,32 +2,31 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { marquerCommentaireLu } from "@/app/actions/suivi";
 import { EnTete } from "@/components/EnTete";
+import { ListeExamens } from "@/components/suivi/ListeExamens";
+import { ListeObjectifs } from "@/components/suivi/ListeObjectifs";
 import { TitreExercice } from "@/components/TitreExercice";
-import { boutonSecondaire, carte } from "@/components/ui";
+import { boutonPrincipal, boutonSecondaire, carte } from "@/components/ui";
 import { getProfilCourant } from "@/lib/auth";
-import type { LigneExercice } from "@/lib/bilingue";
 import type { Locale } from "@/i18n/config";
 import { MATIERES, matiereDe, nomMatiere } from "@/lib/matieres";
 import { typeDe } from "@/lib/rubriques";
 import { parExercice, prochaineRevision, type Essai } from "@/lib/revision";
 import { createClient } from "@/lib/supabase/server";
+import { lireCommentairesNouveaux, lireExamens, planningEnCours, preparerExamen, type LigneStatut } from "@/lib/suivi";
 import { toutLire } from "@/lib/toutLire";
 
-type LigneListe = LigneExercice & {
-  id: string;
-  chapitre_nom: string | null;
-  matiere?: string | null;
-  type?: string | null;
-};
+type LigneListe = LigneStatut;
 
 const MAX_A_FAIRE = 5;
 const MAX_PROCHAINES = 5;
+const MAX_EXAMENS = 3;
 
-// Accueil de l'élève : à réviser aujourd'hui, à continuer, à faire. L'admin arrive sur les statistiques.
+// Accueil de l'élève : commentaires reçus, prochains examens, objectifs de la semaine, puis à réviser aujourd'hui, à continuer, à faire. L'admin arrive sur la page Suivi.
 export default async function Accueil() {
   const profil = await getProfilCourant();
-  if (profil?.role === "admin") redirect("/admin/statistiques");
+  if (profil?.role === "admin") redirect("/admin/suivi");
 
   const t = await getTranslations("Accueil");
   const langue = (await getLocale()) as Locale;
@@ -35,7 +34,8 @@ export default async function Accueil() {
   const supabase = await createClient();
 
   // Le RLS ne renvoie à l'élève que les exercices publiés et ses propres tentatives
-  const [exercices, essais] = await Promise.all([
+  // planning, examens, commentaires : null tant que la migration 8 n'est pas appliquée
+  const [exercices, essais, planning, examens, commentaires] = await Promise.all([
     toutLire<LigneListe>((de, a) =>
       supabase
         .from("exercices_avec_statut")
@@ -53,6 +53,9 @@ export default async function Accueil() {
         .order("id")
         .range(de, a),
     ),
+    profil ? planningEnCours(supabase, profil.id) : null,
+    profil ? lireExamens(supabase, profil.id) : null,
+    lireCommentairesNouveaux(supabase),
   ]);
 
   const essaisPar = parExercice(essais);
@@ -61,6 +64,12 @@ export default async function Accueil() {
     const dernier = liste.reduce<Essai | null>((d, e) => (!d || e.numero > d.numero ? e : d), null);
     return { exercice, dernier, revision: prochaineRevision(liste) };
   });
+
+  // Pendant un essai, les commentaires sur les essais précédents restent cachés, comme l'historique
+  const essaiOuvert = new Set(suivis.filter((s) => s.dernier && !s.dernier.auto_evaluation).map((s) => s.exercice.id));
+  const nouveauxCommentaires = (commentaires ?? []).filter(
+    (c) => c.tentatives?.exercices && !essaiOuvert.has(c.tentatives.exercice_id),
+  );
 
   const revisions = suivis
     .flatMap(({ exercice, revision }) => (revision ? [{ exercice, revision }] : []))
@@ -79,6 +88,54 @@ export default async function Accueil() {
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-6 sm:px-6 sm:py-10">
       <EnTete />
       {profil?.nom && <h1 className="text-2xl font-bold">{t("bonjour", { nom: profil.nom })}</h1>}
+
+      {nouveauxCommentaires.length > 0 && (
+        <Section titre={t("commentaires")} nombre={nouveauxCommentaires.length}>
+          <Liste>
+            {nouveauxCommentaires.map((c) => (
+              <li key={c.id} className={`${carte} flex flex-col gap-3 border-s-4 border-s-accent`}>
+                <p className="text-sm text-muted">
+                  <TitreExercice exercice={c.tentatives!.exercices!} /> · {t("tentative", { n: c.tentatives!.numero })}
+                </p>
+                <p dir="auto" className="whitespace-pre-wrap [unicode-bidi:plaintext]">
+                  {c.contenu}
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <form action={marquerCommentaireLu}>
+                    <input type="hidden" name="id" value={c.id} />
+                    <button type="submit" className={boutonPrincipal}>
+                      {t("jaiLu")}
+                    </button>
+                  </form>
+                  <Link href={`/exercices/${c.tentatives!.exercice_id}/historique`} className={boutonSecondaire}>
+                    {t("voirEssai")}
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </Liste>
+        </Section>
+      )}
+
+      {planning && planning.retard.length > 0 && (
+        <Section titre={t("enRetard")} nombre={planning.retard.length}>
+          <ListeObjectifs objectifs={planning.retard} modifiable retard />
+        </Section>
+      )}
+      {planning && planning.semaine.length > 0 && (
+        <Section titre={t("maSemaine")}>
+          <ListeObjectifs objectifs={planning.semaine} modifiable />
+        </Section>
+      )}
+
+      {examens && examens.length > 0 && (
+        <Section titre={t("examens")} nombre={examens.length}>
+          <ListeExamens examens={examens.slice(0, MAX_EXAMENS).map((e) => preparerExamen(e, exercices, []))} court />
+          <Link href="/examens" className={`${boutonSecondaire} self-start`}>
+            {t("quoiReviser")}
+          </Link>
+        </Section>
+      )}
 
       <Section titre={t("aReviser")} nombre={aReviser.length}>
         {aReviser.length > 0 ? (
